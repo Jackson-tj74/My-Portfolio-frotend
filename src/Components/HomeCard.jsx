@@ -25,7 +25,7 @@ const HomeCard = () => {
                 View Projects
               </Link>
               <Link
-                to="/contact"
+                to="/contact-me"
                 className="border-2 border-green-500 text-green-500 px-8 py-4 rounded-full font-bold hover:bg-green-500 hover:text-white transition"
               >
                 Contact Me
@@ -71,9 +71,9 @@ const HomeCard = () => {
         </div>
         <div className="grid md:grid-cols-3 gap-8">
           {[
-            { title: "Web Development", icon: "💻" },
+            { title: "Backend Development", icon: "💻" },
             { title: "UI/UX Design", icon: "🎨" },
-            { title: "Cloud Solutions", icon: "☁️" },
+            { title: "Frontend Development", icon: "💻" },
           ].map((service, i) => (
             <div
               key={i}

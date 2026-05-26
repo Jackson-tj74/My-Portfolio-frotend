@@ -35,7 +35,7 @@ function ProjectsSection() {
       image: "/Image4.png",
       tags: ["React", "Tailwind","Node.js", "UI/UX Desgin", ],
       github: "https://github.com/Jackson-tj74/My-Portfolio-frotend",
-      demo: "https://my-portfolio-tj.netlify.app",
+      demo: "https://tjdevsphere.netlify.app",
     },
   ];
 
