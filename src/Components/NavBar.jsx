@@ -15,28 +15,22 @@ export function NavBar() {
   }, []);
 
   return (
-    <nav 
-      className={`fixed top-0 w-full z-[100] transition-all bg-[#D9D9D9]/20 border-b border-gray-400 duration-300 px-[60px] ${
-        scrolled 
-          ? "py-4 bg-[#D9D9D9]/20 backdrop-blur-lg border-b border-gray-400 shadow-sm" 
-          : "py-6 bg-transparent"
-      }`}
+    <nav
+      className={`relative z-[100] w-full border-b border-[#aeb8c7] bg-white px-6 transition-all duration-300 md:px-[52px] ${scrolled ? "py-5 shadow-sm" : "py-7"}`}
     >
-      <div className="max-w-7xl mx-auto flex justify-between items-center">
+      <div className="mx-auto flex max-w-[1700px] items-center justify-between">
         
        
-        <Link to="/" className="text-2xl font-black tracking-tighter text-gray-900">
-          MY<span className="text-secondary px-2">PORTFOLIO.</span>
-        </Link>
+        <Link to="/" className="text-2xl font-black tracking-tighter text-gray-900">MY<span className="text-green-500">PORTFOLIO.</span></Link>
 
         
-        <div className="hidden md:flex items-center space-x-10 font-semibold text-gray-700">
+        <div className="hidden items-center space-x-12 text-lg font-semibold text-[#344054] md:flex">
           <Link to="/" className="hover:text-transition-colors hover:text-indigo-500">Home</Link>
           <Link to="/about" className="hover:text-transition-colors hover:text-indigo-500">About</Link>
           <Link to="/services" className="hover:text-transition-colors hover:text-indigo-500">Services</Link>
           <Link to="/projects" className="hover:text-transition-colors hover:text-indigo-500">Projects</Link>
           <Link to="/contact-me" className="hover:text-transition-colors hover:text-indigo-500">Contactus</Link>
-           <Link to="/Login" className="hover:text-transition-colors hover:text-indigo-500">Messages</Link>
+           <Link to="/login" className="hover:text-indigo-500">Messages</Link>
           
         </div>
 

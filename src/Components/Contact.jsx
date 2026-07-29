@@ -25,7 +25,7 @@ const Contact = () => {
       }
     } catch (err) {
       console.error(err);
-       toast.error(data.error || "Error");
+       toast.error("Unable to send your message. Please try again.");
     } finally {
       setLoading(false); 
     }

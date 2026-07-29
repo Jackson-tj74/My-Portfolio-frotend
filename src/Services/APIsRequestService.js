@@ -9,15 +9,9 @@ export const APIsRequestService = {
 
   SignInAPI: async (data) => {
     const headers = AuthHeader('json');
-    return await fetch(`${BASE_URL}/auth/login`, { body: JSON.stringify(data), method: 'POST', headers })
+    return fetch(`${BASE_URL}/auth/login`, { body: JSON.stringify(data), method: 'POST', headers })
   },
 
-  SignUpAPI: async (data) => {
-
-    const headers = AuthHeader('json');
-    return await fetch(`${BASE_URL}/auth/signup`, { body: JSON.stringify(data), method: 'POST', headers })
-  },
-  
   LogOutAPI: async () => {
     const headers = AuthHeader('json')
     return await fetch(`${BASE_URL}/auth/logout`, { method: 'POST', headers })
@@ -31,15 +25,28 @@ export const APIsRequestService = {
     return await fetch(`${BASE_URL}/auth/contact`, { body: JSON.stringify(data), method: 'POST', headers })
   },
 
-   GetMessagesAPI: async (data) => {
+  GetMessagesAPI: async (params = {}) => {
 
     const headers = AuthHeader('json');
-    return await fetch(`${BASE_URL}/auth/get-contacts`, { body: JSON.stringify(data), method: 'GET', headers })
+    const query = new URLSearchParams(params).toString();
+    return await fetch(`${BASE_URL}/auth/get-contacts${query ? `?${query}` : ''}`, { method: 'GET', headers })
   },
    DeleteMessageAPI: async (id) => {
 
     const headers = AuthHeader('json');
-    return await fetch(`${BASE_URL}/auth/delete-contact/${id}`, { method: 'DELETE' })
+    return await fetch(`${BASE_URL}/auth/delete-contact/${id}`, { method: 'DELETE', headers })
+  },
+
+  GetDashboardStatsAPI: async () => {
+    const headers = AuthHeader('json');
+    return await fetch(`${BASE_URL}/auth/dashboard-stats`, { method: 'GET', headers });
+  },
+
+  UpdateMessageStatusAPI: async (id, status) => {
+    const headers = AuthHeader('json');
+    return await fetch(`${BASE_URL}/auth/contact/${id}/status`, {
+      method: 'PATCH', headers, body: JSON.stringify({ status }),
+    });
   },
 
     GetProfileAPI: async () => {
@@ -64,7 +71,7 @@ export const APIsRequestService = {
   },
 
  
- DeleteAccountAPI: async () => {
+  DeleteAccountAPI: async () => {
   const headers = AuthHeader('json');
 
   return await fetch(`${BASE_URL}/auth/delete-account`, {
@@ -73,6 +80,72 @@ export const APIsRequestService = {
   });
 },
 
+  GetPublicContentAPI: async (kind, params = {}) => {
+    const query = new URLSearchParams(params).toString();
+    return fetch(`${BASE_URL}/content/${kind}${query ? `?${query}` : ''}`, { method: 'GET' });
+  },
+
+  GetAdminContentAPI: async (kind, params = {}) => {
+    const headers = AuthHeader('json');
+    const query = new URLSearchParams(params).toString();
+    return fetch(`${BASE_URL}/content/admin/${kind}${query ? `?${query}` : ''}`, { method: 'GET', headers });
+  },
+
+  CreateContentAPI: async (kind, data) => {
+    const isFormData = data instanceof FormData;
+    const headers = AuthHeader(isFormData ? 'form-data' : 'json');
+    return fetch(`${BASE_URL}/content/admin/${kind}`, { 
+      method: 'POST', 
+      headers, 
+      body: isFormData ? data : JSON.stringify(data) 
+    });
+  },
+
+  UpdateContentAPI: async (kind, id, data) => {
+    const isFormData = data instanceof FormData;
+    const headers = AuthHeader(isFormData ? 'form-data' : 'json');
+    return fetch(`${BASE_URL}/content/admin/${kind}/${id}`, { 
+      method: 'PATCH', 
+      headers, 
+      body: isFormData ? data : JSON.stringify(data) 
+    });
+  },
+
+  DeleteContentAPI: async (kind, id) => {
+    const headers = AuthHeader('json');
+    return fetch(`${BASE_URL}/content/admin/${kind}/${id}`, { method: 'DELETE', headers });
+  },
+
+  GetPortfolioSettingsAPI: async () => fetch(`${BASE_URL}/content/settings`, { method: 'GET' }),
+  GetAdminPortfolioSettingsAPI: async () => {
+    const headers = AuthHeader('json');
+    return fetch(`${BASE_URL}/content/admin-settings`, { method: 'GET', headers });
+  },
+  UpdatePortfolioSettingAPI: async (key, value) => {
+    const headers = AuthHeader('json');
+    return fetch(`${BASE_URL}/content/admin-settings/${key}`, { method: 'PUT', headers, body: JSON.stringify({ value }) });
+  },
+  UpdatePortfolioSettingImageAPI: async (key, file) => {
+    const formData = new FormData();
+    formData.append("settingImage", file);
+    return fetch(`${BASE_URL}/content/admin-settings/${key}`, { method: "PUT", headers: AuthHeader("form-data"), body: formData });
+  },
+
+  GetNotificationsAPI: async (params = {}) => {
+    const headers = AuthHeader('json'); const query = new URLSearchParams(params).toString();
+    return fetch(`${BASE_URL}/notifications${query ? `?${query}` : ''}`, { method: 'GET', headers });
+  },
+  MarkNotificationReadAPI: async (id) => fetch(`${BASE_URL}/notifications/${id}/read`, { method: 'PATCH', headers: AuthHeader('json') }),
+  MarkAllNotificationsReadAPI: async () => fetch(`${BASE_URL}/notifications/read-all`, { method: 'PATCH', headers: AuthHeader('json') }),
+  DeleteNotificationAPI: async (id) => fetch(`${BASE_URL}/notifications/${id}`, { method: 'DELETE', headers: AuthHeader('json') }),
+
+  GetAIConfigAPI: async () => fetch(`${BASE_URL}/ai/config`, { method: 'GET' }),
+  SendAIMessageAPI: async (sessionId, message) => fetch(`${BASE_URL}/ai/chat`, { method: 'POST', headers: AuthHeader('json'), body: JSON.stringify({ sessionId, message }) }),
+  SendAIFeedbackAPI: async (sessionId, visitorEmail = "") => fetch(`${BASE_URL}/ai/feedback`, { method: 'POST', headers: AuthHeader('json'), body: JSON.stringify({ sessionId, visitorEmail }) }),
+  GetAIHistoryAPI: async (sessionId) => fetch(`${BASE_URL}/ai/history/${encodeURIComponent(sessionId)}`, { method: 'GET' }),
+  ClearAIHistoryAPI: async (sessionId) => fetch(`${BASE_URL}/ai/history/${encodeURIComponent(sessionId)}`, { method: 'DELETE' }),
+  GetAIAnalyticsAPI: async () => fetch(`${BASE_URL}/ai/analytics`, { method: 'GET', headers: AuthHeader('json') }),
+
 }
 
 
@@ -80,4 +153,4 @@ export const APIsRequestService = {
  
  
 
- 
+

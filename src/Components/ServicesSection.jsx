@@ -1,102 +1,31 @@
-import React, { useState } from "react";
-import { Code2, Monitor, BarChart3, ShieldCheck, ChevronRight,Layers, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Code2, Monitor, BarChart3, ShieldCheck, ChevronRight, Layers, X } from "lucide-react";
+import { APIsRequestService } from "../Services/APIsRequestService";
 
-function ServicesSection() {
+const iconMap = { backend: Code2, frontend: Monitor, design: BarChart3, security: ShieldCheck, fullstack: Layers };
+const textValue = (value, fallback = "") => typeof value === "string" || typeof value === "number" ? value : fallback;
+
+export default function ServicesSection() {
+  const [services, setServices] = useState([]);
   const [selectedService, setSelectedService] = useState(null);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    APIsRequestService.GetPublicContentAPI("services", { limit: 100 }).then((response) => response.json()).then((payload) => setServices(payload.data?.items || [])).catch(() => setServices([])).finally(() => setLoading(false));
+  }, []);
 
-  const services = [
-    {
-      title: "Backend Dev",
-      shortDesc: "I design and build secure, scalable backend systems using Node.js.",
-      longDesc: `I can help you build robust systems (APIs), manage databases like MongoDB or PostgreSQL, and ensure that your users' data remains completely secure and private.`,
-      Icon: Code2,
-    },
-    {
-      title: "Frontend Dev",
-      shortDesc: "Creating fast and responsive user interfaces using React.js.",
-      longDesc: `I specialize in crafting modern interfaces similar to the high-quality designs you've seen. I use React and Tailwind CSS to ensure your site looks great on both mobile and desktop.`,
-      Icon: Monitor,
-    },
-    {
-      title: "UI/UX Design",
-      shortDesc: "I design clean, modern interfaces that improve user experience and engagement.",
-      longDesc: `I create intuitive and visually appealing user interfaces that focus on usability and performance. 
-       From wireframes to final designs, I ensure every detail enhances the user journey and aligns with your brand identity.`,
-      Icon:`🎨` ,
-    },
-    {
-  title: "Full-Stack Development",
-  shortDesc: "I build complete web applications from frontend to backend.",
-  longDesc: `I combine frontend and backend technologies to create full web solutions. 
-  From UI design to database integration, I deliver complete, scalable, and production-ready applications.`,
-  Icon: Layers,
-},
-  ];
-
-  return (
-    <section id="services" className="py-24 bg-[#fcfcfc] px-6 md:px-16 md:py-50 font-sans relative">
-      <div className="max-w-7xl mx-auto">
-
-        <div className="text-center mb-20 relative">
-          <h2 className="text-5xl md:text-7xl font-black text-gray-100 absolute inset-0 -top-10 select-none uppercase tracking-widest opacity-40">
-            SERVICES
-          </h2>
-          <h3 className="relative z-10 text-2xl md:text-3xl font-bold text-[#5e3bee] uppercase">
-            WHAT I PROVIDE
-          </h3>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {services.map((service, index) => (
-            <div key={index} className="bg-white p-8 rounded-xl border border-gray-100 shadow-sm hover:shadow-xl transition-all group">
-              <div className="w-12 h-12 bg-[#5e3bee] rounded-lg flex items-center justify-center mb-6 shadow-lg shadow-purple-200">
-                <service.Icon className="text-white" size={24} />
-              </div>
-              <h3 className="text-lg font-bold mb-3">{service.title}</h3>
-              <p className="text-gray-500 text-sm mb-6">{service.shortDesc}</p>
-
-              <button
-                onClick={() => setSelectedService(service)}
-                className="inline-flex items-center gap-2 text-sm font-bold text-[#5e3bee] hover:underline"
-              >
-                Know More <ChevronRight size={16} />
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      
-      {selectedService && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-black/50 backdrop-blur-sm">
-          <div className="bg-white w-full max-w-md p-8 rounded-[2rem] shadow-2xl relative animate-in fade-in zoom-in duration-300">
-            <button
-              onClick={() => setSelectedService(null)}
-              className="absolute top-6 right-6 p-2 hover:bg-gray-100 rounded-full transition-colors"
-            >
-              <X size={20} />
-            </button>
-
-            <div className="w-16 h-16 bg-[#5e3bee] rounded-2xl flex items-center justify-center mb-6">
-              <selectedService.Icon className="text-white" size={32} />
-            </div>
-
-            <h3 className="text-2xl font-black mb-4">{selectedService.title}</h3>
-            <p className="text-gray-600 leading-relaxed italic">
-              "{selectedService.longDesc}"
-            </p>
-
-            <button
-              onClick={() => setSelectedService(null)}
-              className="w-full mt-8 py-4 bg-gray-900 text-white rounded-xl font-bold hover:bg-[#5e3bee] transition-colors"
-            >
-              Close Details
-            </button>
-          </div>
-        </div>
-      )}
-    </section>
-  );
+  return <section id="services" className="relative bg-[#fcfcfc] px-6 py-24 font-sans md:px-16 md:py-50"><div className="mx-auto max-w-7xl"><div className="relative mb-20 text-center"><h2 className="absolute inset-0 -top-10 select-none text-5xl font-black uppercase tracking-widest text-gray-100 opacity-40 md:text-7xl">Services</h2><h3 className="relative z-10 text-2xl font-bold uppercase text-[#5e3bee] md:text-3xl">What I provide</h3></div>{loading ? <p className="text-center text-gray-500">Loading services…</p> : services.length === 0 ? <p className="text-center text-gray-500">Services will appear here once published from the dashboard.</p> : <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">{services.map((service) => <ServiceCard key={service._id} service={service} onSelect={setSelectedService} />)}</div>}</div>{selectedService && <ServiceModal service={selectedService} onClose={() => setSelectedService(null)} />}</section>;
 }
 
-export default ServicesSection;
+function ServiceCard({ service, onSelect }) {
+  const data = service.data || {};
+  const Icon = iconMap[String(data.iconName || "").toLowerCase()] || Code2;
+  const shortDescription = textValue(data.shortDesc || data.description || service.excerpt, "High-quality solutions using modern technologies tailored to your project.");
+  return <article className="group rounded-xl border border-gray-100 bg-white p-8 shadow-sm transition-all hover:shadow-xl"><div className="mb-6 flex h-12 w-12 items-center justify-center rounded-lg bg-[#5e3bee] shadow-lg shadow-purple-200">{typeof data.icon === "string" && /^https?:\/\//.test(data.icon) ? <img src={data.icon} alt="" className="h-7 w-7" /> : <Icon className="text-white" size={24} />}</div><h3 className="mb-3 text-lg font-bold">{textValue(service.title, "Service")}</h3><p className="mb-6 text-sm text-gray-500">{shortDescription}</p><button type="button" onClick={() => onSelect(service)} className="inline-flex items-center gap-2 text-sm font-bold text-[#5e3bee] hover:underline">Know More <ChevronRight size={16} /></button></article>;
+}
+
+function ServiceModal({ service, onClose }) {
+  const data = service.data || {};
+  const Icon = iconMap[String(data.iconName || "").toLowerCase()] || Code2;
+  const longDescription = textValue(data.details || data.longDesc || data.longDescription || data.description || data.shortDesc || service.excerpt, "High-quality solutions using modern technologies tailored to your project.");
+  return <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-6 backdrop-blur-sm"><div className="relative w-full max-w-md animate-in rounded-[2rem] bg-white p-8 shadow-2xl"><button type="button" onClick={onClose} className="absolute right-6 top-6 rounded-full p-2 transition-colors hover:bg-gray-100"><X size={20} /></button><div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#5e3bee]">{typeof data.icon === "string" && /^https?:\/\//.test(data.icon) ? <img src={data.icon} alt="" className="h-9 w-9" /> : <Icon className="text-white" size={32} />}</div><h3 className="mb-4 text-2xl font-black">{textValue(service.title, "Service")}</h3><p className="leading-relaxed text-gray-600 italic">“{longDescription}”</p><button type="button" onClick={onClose} className="mt-8 w-full rounded-xl bg-gray-900 py-4 font-bold text-white transition-colors hover:bg-[#5e3bee]">Close Details</button></div></div>;
+}

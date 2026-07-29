@@ -1,10 +1,10 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { FaHome, FaUser, FaCog, FaBars, FaSignOutAlt } from "react-icons/fa";
 
 
 const NavItem = ({ icon: Icon, label, open }) => (
   <div className="flex items-center gap-4 p-2 rounded-md hover:bg-gray-700 cursor-pointer">
-    <Icon />
+    {React.createElement(Icon)}
     {open && <span>{label}</span>}
   </div>
 );

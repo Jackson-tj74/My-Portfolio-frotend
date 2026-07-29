@@ -1,160 +1,167 @@
-/** @format */
 import { useState } from "react";
-import { FaHome, FaUser, FaCog, FaBars, FaSignOutAlt } from "react-icons/fa";
-import { useNavigate, useLocation } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import {
+  BarChart3, Bell, BriefcaseBusiness, ChevronDown, ChevronRight,
+  FileText, FolderKanban, GraduationCap, LayoutDashboard, LogOut,
+  MessageSquare, Settings, Sparkles, Star, UserRound, Wrench,
+  Layers3, Menu, X, Users, Award, UserRoundPen
+} from "lucide-react";
 import { useAuth } from "../../Context/AuthContext";
-import { useProfile } from "../../Hooks/useProfileHooks";
-import { APIsRequestService } from "../../Services/APIsRequestService";
 
-export default function Sidebar() {
-  const [open, setOpen] = useState(true);
+const NAV_SECTIONS = [
+  {
+    label: "NAVIGATION",
+    items: [
+      {
+        label: "Dashboards", icon: LayoutDashboard, path: "/dashboard", hasChildren: true,
+        children: [
+          { label: "Overview", path: "/dashboard" },
+          { label: "Messages", path: "/dashboard#messages" },
+          { label: "Notifications", path: "/dashboard/notifications" },
+        ]
+      },
+    ]
+  },
+  {
+    label: "CONTENT",
+    items: [
+      { label: "Content Studio", icon: Layers3, path: "/dashboard/content" },
+      { label: "About Page", icon: UserRoundPen, path: "/dashboard/about" },
+      { label: "Projects", icon: FolderKanban, path: "/dashboard/content/projects" },
+      { label: "Blog Posts", icon: FileText, path: "/dashboard/content/blogs" },
+      { label: "Services", icon: Wrench, path: "/dashboard/content/services" },
+      { label: "Experience", icon: BriefcaseBusiness, path: "/dashboard/content/experience" },
+      { label: "Education", icon: GraduationCap, path: "/dashboard/content/education" },
+      { label: "Certificates", icon: Award, path: "/dashboard/content/certificates" },
+      { label: "Testimonials", icon: UserRound, path: "/dashboard/content/testimonials" },
+    ]
+  },
+  {
+    label: "ACCOUNT",
+    items: [
+      { label: "Settings", icon: Settings, path: "/settings" },
+      { label: "Notifications", icon: Bell, path: "/dashboard/notifications" },
+    ]
+  },
+];
+
+export default function Sidebar({ isExpanded = true, setIsExpanded }) {
   const navigate = useNavigate();
-  const location = useLocation();
-  const { logout, user } = useAuth();
+  const { logout } = useAuth();
+  const [openGroup, setOpenGroup] = useState("Dashboards");
 
-  const menuItems = [
-    { name: "Home", icon: FaHome, path: "/dashboard" },
-    { name: "SignUp", icon: FaUser, path: "/signup" },
-    { name: "Settings", icon: FaCog, path: "/settings" },
-  ];
-  const {data,loading}=useProfile();
-
-  const userData={
-    name:data?.data?.name || "user"
-  }
-
-
-  const email = data?.data?.email
-
-  const handleLogout = async () => {
-    try {
-      const response = await APIsRequestService.LogOutAPI();
-      const data = await response.json();
-
-      if (!response.ok) {
-        toast.error(data.message);
-        return;
-      }
-
-      toast.success(data.message);
-
-
-      setTimeout(() => {
-        localStorage.removeItem("token");
-        navigate(isProviderPath ? "/provider-login" : "/login");
-      }, 1500);
-
-    } catch (error) {
-      console.error("Failed Error:", error);
-      toast.error("Logout failed");
-    }
+  const closeMobile = () => {
+    if (window.innerWidth < 1024 && setIsExpanded) setIsExpanded(false);
   };
 
+  const activeLinkClass = "bg-white text-green-700 font-bold shadow-sm";
+  const inactiveLinkClass = "text-green-100 hover:bg-white/10 hover:text-white";
+
   return (
-    <div className="flex min-h-screen font-sans">
-      
- 
-      <div
-        className={`bg-[#34C759] text-white p-5 pt-8 relative duration-300 shadow-xl ${
-          open ? "w-72" : "w-20"
-        }`}
-      >
-        
-       
-        <div
-          className={`absolute -right-3 top-9 bg-white text-[#34C759] w-7 h-7 rounded-full flex items-center justify-center cursor-pointer shadow-md transition ${
-            !open && "rotate-180"
-          }`}
-          onClick={() => setOpen(!open)}
+    <aside
+      className={`fixed inset-y-0 left-0 z-[60] flex flex-col transition-all duration-300 ${
+        isExpanded ? "w-64" : "w-0 lg:w-16"
+      } overflow-hidden`}
+      style={{ background: "var(--dashboard-sidebar)" }}
+    >
+      {/* Logo */}
+      <div className="flex h-16 items-center gap-3 px-4 border-b border-white/10">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white shadow">
+          <Sparkles size={18} className="text-green-600" />
+        </div>
+        {isExpanded && (
+          <span className="text-white font-bold text-lg tracking-tight whitespace-nowrap">
+            Portfolio OS
+          </span>
+        )}
+        <button
+          className="ml-auto text-white/60 hover:text-white lg:hidden"
+          onClick={() => setIsExpanded(false)}
         >
-          <FaBars size={12} />
-        </div>
-
-     
-        <div className="flex items-center gap-x-3 mb-12">
-          {open && (
-            <div>
-              <h1 className="text-xl font-bold tracking-wide">
-                MY PORTFOLIO
-              </h1>
-              <p className="text-xs opacity-80 uppercase tracking-widest">
-                dashboard
-              </p>
-            </div>
-          )}
-        </div> 
-
-    
-        <nav className="space-y-3">
-          {menuItems.map((item, index) => {
-            const isActive = location.pathname === item.path;
-
-            return (
-              <div
-                key={index}
-                onClick={() => navigate(item.path)}
-                className={`group flex items-center gap-x-4 cursor-pointer p-3 rounded-xl transition-all duration-200 ${
-                  isActive
-                    ? "bg-white text-[#34C759] shadow-md"
-                    : "hover:bg-white/20"
-                }`}
-              >
-                <item.icon
-                  className={`text-lg ${
-                    isActive ? "text-[#34C759]" : "text-white"
-                  }`}
-                />
-
-                {open && (
-                  <span className="font-medium">{item.name}</span>
-                )}
-
-          
-                {!open && (
-                  <div className="absolute left-20 bg-black text-white text-xs py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition z-50">
-                    {item.name}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </nav>
-
-        <div className="absolute bottom-6 left-0 right-0 px-5">
-          
-       
-          {open && user && (
-            <div className="mb-4 p-3 bg-white/20 rounded-xl backdrop-blur-sm">
-              <p className="text-xs opacity-80">Active User</p>
-              <p className="text-sm font-semibold truncate">
-                {userData.name || "User"}
-              </p>
-            </div>
-          )}
-
-          <button
-            onClick={() => {
-              logout();
-              navigate("/login");
-            }}
-            className={`w-full flex items-center gap-x-4 p-3 rounded-xl transition ${
-              open
-                ? "bg-white text-red-500 hover:bg-red-500 hover:text-white"
-                : "text-white hover:bg-red-500"
-            }`}
-          >
-            <FaSignOutAlt className={!open && "mx-auto"} />
-            {open && <span className="font-semibold" onClick={handleLogout}>Logout</span>}
-          </button>
-        </div>
+          <X size={18} />
+        </button>
       </div>
-    </div>
+
+      {/* Nav */}
+      <nav className="flex-1 overflow-y-auto py-4 px-2 space-y-6" style={{ scrollbarWidth: "none" }}>
+        {NAV_SECTIONS.map((section) => (
+          <div key={section.label}>
+            {isExpanded && (
+              <p className="mb-1 px-3 text-[10px] font-extrabold tracking-[.18em] text-green-300/70">
+                {section.label}
+              </p>
+            )}
+            <div className="space-y-0.5">
+              {section.items.map((item) =>
+                item.hasChildren ? (
+                  <div key={item.label}>
+                    <button
+                      onClick={() => setOpenGroup(openGroup === item.label ? null : item.label)}
+                      className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
+                        openGroup === item.label ? "bg-white/15 text-white font-semibold" : inactiveLinkClass
+                      }`}
+                    >
+                      <item.icon size={18} className="shrink-0" />
+                      {isExpanded && (
+                        <>
+                          <span className="flex-1 text-left">{item.label}</span>
+                          {openGroup === item.label
+                            ? <ChevronDown size={14} />
+                            : <ChevronRight size={14} />}
+                        </>
+                      )}
+                    </button>
+                    {isExpanded && openGroup === item.label && (
+                      <div className="ml-9 mt-0.5 space-y-0.5">
+                        {item.children.map((child) => (
+                          <NavLink
+                            key={child.path}
+                            to={child.path}
+                            onClick={closeMobile}
+                            className={({ isActive }) =>
+                              `flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${
+                                isActive ? "text-white font-semibold" : "text-green-200/80 hover:text-white"
+                              }`
+                            }
+                          >
+                            <span className="h-1.5 w-1.5 rounded-full bg-current shrink-0" />
+                            {child.label}
+                          </NavLink>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    onClick={closeMobile}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all ${
+                        isActive ? activeLinkClass : inactiveLinkClass
+                      }`
+                    }
+                  >
+                    <item.icon size={18} className="shrink-0" />
+                    {isExpanded && <span>{item.label}</span>}
+                  </NavLink>
+                )
+              )}
+            </div>
+          </div>
+        ))}
+      </nav>
+
+      {/* Sign out */}
+      <div className="border-t border-white/10 p-3">
+        <button
+          onClick={() => { logout(); navigate("/login"); }}
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-green-200 hover:bg-white/10 hover:text-white transition-colors"
+        >
+          <LogOut size={18} className="shrink-0" />
+          {isExpanded && <span>Sign out</span>}
+        </button>
+      </div>
+    </aside>
   );
 }
-
-
-
-
-
-
-

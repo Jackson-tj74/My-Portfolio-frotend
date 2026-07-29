@@ -13,9 +13,20 @@ export const AuthProvider = ({ children }) => {
     const storedUser = localStorage.getItem("chatUser");
     const storedToken = localStorage.getItem("token");
 
-    if (storedUser && storedToken) {
-      setUser(JSON.parse(storedUser));
-      setToken(storedToken);
+    if (storedUser && storedToken && storedToken !== "undefined" && storedToken !== "null") {
+      try {
+        const parsedUser = JSON.parse(storedUser);
+        if (parsedUser?.id || parsedUser?._id || parsedUser?.email) {
+          setUser(parsedUser);
+          setToken(storedToken);
+        } else {
+          localStorage.removeItem("chatUser");
+          localStorage.removeItem("token");
+        }
+      } catch {
+        localStorage.removeItem("chatUser");
+        localStorage.removeItem("token");
+      }
     }
 
     setLoading(false);
@@ -23,12 +34,13 @@ export const AuthProvider = ({ children }) => {
 
 
   const login = (data) => {
-    
+    if (!data?.user || !data?.token) return false;
     setUser(data.user);
     setToken(data.token);
 
     localStorage.setItem("chatUser", JSON.stringify(data.user));
     localStorage.setItem("token", data.token);
+    return true;
   };
 
   

@@ -1,175 +1,37 @@
-import React, { useState, useEffect } from "react";
-import { Link } from "react-router";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { APIsRequestService } from "../Services/APIsRequestService";
 
-const HomeCard = () => {
-  return (
-    <div className=" font-sans text-gray-900">
+const renderableValue = (value, fallback = "") => (typeof value === "string" || typeof value === "number" ? value : fallback);
+const settingValue = (settings, key, fallback) => renderableValue(settings[key] || settings[key.toLowerCase()], fallback);
 
-  
-      <section className="relative min-h-screen flex items-center px-6 md:px-16 overflow-hidden">
-        <div className="max-w-7xl mx-auto w-full grid md:grid-cols-2 gap-12 items-center">
-
-       
-          <div className="space-y-6 order-2 md:order-1">
-            <h1 className="text-5xl md:text-7xl font-extrabold leading-tight">
-              Crafting <span className="text-green-500">Digital</span> Stories
-            </h1>
-            <p className="text-lg text-gray-600 max-w-lg">
-              I’m a Full-Stack Developer delivering modern, responsive, and elegant web applications that elevate your brand online.
-            </p>
-            <div className="flex gap-4">
-              <Link
-                to="/projects"
-                className="bg-green-500 text-white px-8 py-4 rounded-full font-bold hover:shadow-xl transition"
-              >
-                View Projects
-              </Link>
-              <Link
-                to="/contact-me"
-                className="border-2 border-green-500 text-green-500 px-8 py-4 rounded-full font-bold hover:bg-green-500 hover:text-white transition"
-              >
-                Contact Me
-              </Link>
-            </div>
-          </div>
-
-
-          <div className="order-1 md:order-2 flex justify-center items-center relative py-25 md:py-0">
-
-
-            <div className="absolute w-64 h-64 md:w-80 md:h-80 bg-green-400/20 rounded-full blur-[80px] -z-10 animate-pulse"></div>
-
-            <div className="relative group">
-              
-              <div className="relative w-54 h-54 sm:w-72 sm:h-72 md:w-[400px] md:h-[400px] lg:w-[450px] lg:h-[450px] rounded-full overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.15)] border-[6px] md:border-[10px] border-white ring-1 ring-gray-100 transition-all duration-700 ease-in-out group-hover:scale-[1.02] group-hover:rotate-1">
-                <img
-                  src="/pic1.jpg"
-                  alt="Tuyikunde Jackson"
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                />
-              </div>
-
-            
-              <div className="absolute -bottom-2 -right-2 md:bottom-4 md:right-4 bg-white p-3 md:p-4 rounded-2xl shadow-xl border border-gray-50 animate-bounce transition-transform group-hover:scale-110">
-                <span className="text-3xl md:text-5xl lg:text-6xl select-none" role="img" aria-label="laptop">
-                  💻
-                </span>
-              </div>
-
-             
-              <div className="absolute inset-0 border-2 border-dashed border-green-500/30 rounded-full -m-4 md:-m-6 animate-[spin_20s_linear_infinite] pointer-events-none"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-     
-      <section className="py-20 px-6 md:px-16 bg-[#F2F2F7]">
-        <div className="max-w-7xl mx-auto text-center mb-12">
-          <h2 className="text-3xl md:text-5xl font-bold">Services I Offer</h2>
-          <p className="text-gray-500 mt-3">Building modern solutions tailored to your needs</p>
-        </div>
-        <div className="grid md:grid-cols-3 gap-8">
-          {[
-            { title: "Backend Development", icon: "💻" },
-            { title: "UI/UX Design", icon: "🎨" },
-            { title: "Frontend Development", icon: "💻" },
-          ].map((service, i) => (
-            <div
-              key={i}
-              className="p-8 rounded-3xl bg-white shadow-lg hover:shadow-2xl transition transform hover:-translate-y-2"
-            >
-              <div className="w-16 h-16 flex items-center justify-center rounded-xl bg-green-500 text-white text-3xl mb-6">
-                {service.icon}
-              </div>
-              <h3 className="text-2xl font-bold mb-3">{service.title}</h3>
-              <p className="text-gray-500">High-quality solutions using modern technologies tailored to your project.</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-    
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto text-center mb-10">
-          <h2 className="text-3xl md:text-5xl font-bold">What Clients Say</h2>
-        </div>
-        <TestimonialCard />
-      </section>
-
-   
-
-    </div>
-  );
-};
-
-
-const testimonials = [
-  {
-    id: 1,
-    name: "Jackson Tuyikunde",
-    email: "tuyikundejackson74@gmail.com",
-    message:
-      "From start to finish, the experience was smooth and professional. The results exceeded expectations.",
-    image: "/pic1.jpg",
-  },
-  {
-    id: 2,
-    name: "Tyga Brown",
-    email: "tij79907@gmail.com",
-    message:
-      "What impressed us most was how well they understood our goals. Every suggestion felt tailored.",
-    image: "/pic2.jpg",
-  },
-];
-
-const TestimonialCard = () => {
-  const [current, setCurrent] = useState(0);
-
+export default function HomeCard() {
+  const [settings, setSettings] = useState({});
+  const [services, setServices] = useState([]);
+  const [testimonials, setTestimonials] = useState([]);
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrent((prev) => (prev === testimonials.length - 1 ? 0 : prev + 1));
-    }, 6000);
-    return () => clearInterval(interval);
+    Promise.all([
+      APIsRequestService.GetPortfolioSettingsAPI().then((response) => response.json()),
+      APIsRequestService.GetPublicContentAPI("services", { limit: 3 }).then((response) => response.json()),
+      APIsRequestService.GetPublicContentAPI("testimonials", { limit: 6 }).then((response) => response.json()),
+    ]).then(([settingsPayload, servicesPayload, testimonialsPayload]) => {
+      setSettings(settingsPayload.data || {});
+      setServices(servicesPayload.data?.items || []);
+      setTestimonials(testimonialsPayload.data?.items || []);
+    }).catch(() => {});
   }, []);
 
-  return (
-    <div className="relative max-w-6xl mx-auto px-6 md:px-0">
-      <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-16">
+  return <div className="font-sans text-gray-900">
+    <section className="relative min-h-screen overflow-hidden px-6 md:px-16"><div className="mx-auto grid min-h-screen w-full max-w-7xl items-center gap-12 md:grid-cols-2"><div className="order-2 space-y-6 md:order-1"><h1 className="text-5xl font-extrabold leading-tight md:text-7xl">{settingValue(settings, "heroTitle", "Crafting Digital Stories")}</h1><p className="max-w-lg text-lg text-gray-600">{settingValue(settings, "heroDescription", "I’m a Full-Stack Developer delivering modern, responsive, and elegant web applications that elevate your brand online.")}</p><div className="flex flex-wrap gap-4"><Link to="/projects" className="rounded-full bg-green-500 px-8 py-4 font-bold text-white transition hover:shadow-xl">{settingValue(settings, "primaryCta", "View Projects")}</Link><Link to="/contact-me" className="rounded-full border-2 border-green-500 px-8 py-4 font-bold text-green-500 transition hover:bg-green-500 hover:text-white">{settingValue(settings, "secondaryCta", "Contact Me")}</Link></div></div><div className="order-1 flex items-center justify-center py-20 md:order-2 md:py-0"><div className="absolute h-64 w-64 animate-pulse rounded-full bg-green-400/20 blur-[80px] md:h-80 md:w-80" /><div className="group relative"><div className="relative h-64 w-64 overflow-hidden rounded-full border-[6px] border-white shadow-[0_20px_50px_rgba(0,0,0,.15)] ring-1 ring-gray-100 transition-all duration-700 group-hover:rotate-1 group-hover:scale-[1.02] sm:h-72 sm:w-72 md:h-[400px] md:w-[400px] lg:h-[450px] lg:w-[450px]"><img src={settingValue(settings, "heroImage", "/pic1.jpg")} alt={settingValue(settings, "profileName", "Portfolio profile")} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" /></div><div className="absolute -bottom-2 -right-2 animate-bounce rounded-2xl border border-gray-50 bg-white p-3 shadow-xl transition-transform group-hover:scale-110 md:bottom-4 md:right-4 md:p-4"><span className="select-none text-3xl md:text-5xl" role="img" aria-label="laptop">💻</span></div><div className="pointer-events-none absolute inset-0 -m-4 animate-[spin_20s_linear_infinite] rounded-full border-2 border-dashed border-green-500/30 md:-m-6" /></div></div></div></section>
+    <section className="bg-[#F2F2F7] px-6 py-20 md:px-16"><div className="mx-auto mb-12 max-w-7xl text-center"><h2 className="text-3xl font-bold md:text-5xl">{settingValue(settings, "servicesTitle", "Services I Offer")}</h2><p className="mt-3 text-gray-500">{settingValue(settings, "servicesDescription", "Building modern solutions tailored to your needs")}</p></div>{services.length === 0 ? <p className="text-center text-gray-500">Services will appear here once published from the dashboard.</p> : <div className="mx-auto grid max-w-7xl gap-8 md:grid-cols-3">{services.map((service) => { const data = service.data || {}; const icon = renderableValue(data.icon, "✦"); const description = renderableValue(data.description, renderableValue(service.excerpt, "High-quality solutions using modern technologies tailored to your project.")); return <article key={service._id} className="transform rounded-3xl bg-white p-8 shadow-lg transition hover:-translate-y-2 hover:shadow-2xl"><div className="mb-6 flex h-16 w-16 items-center justify-center rounded-xl bg-green-500 text-3xl text-white">{typeof icon === "string" && /^https?:\/\//.test(icon) ? <img src={icon} alt="" className="h-9 w-9" /> : icon}</div><h3 className="mb-3 text-2xl font-bold">{renderableValue(service.title, "Service")}</h3><p className="text-gray-500">{description}</p></article>; })}</div>}</section>
+    <TestimonialSection settings={settings} testimonials={testimonials} />
+  </div>;
+}
 
-        
-        <div className="w-64 h-64 md:w-80 md:h-80 rounded-2xl overflow-hidden shadow-xl">
-          <img
-            src={testimonials[current].image}
-            alt={testimonials[current].name}
-            className="w-full h-full object-cover"
-          />
-        </div>
-
-     
-        <div className="bg-green-50 p-8 rounded-3xl shadow-lg relative flex-1">
-          <span className="text-green-500 text-6xl absolute -top-6 left-6">“</span>
-          <p className="text-gray-700 italic text-lg">{testimonials[current].message}</p>
-          <div className="mt-6 text-right">
-            <p className="font-bold text-gray-900">{testimonials[current].name}</p>
-            <p className="text-green-500 text-sm">{testimonials[current].email}</p>
-          </div>
-        </div>
-      </div>
-
-
-      <div className="flex justify-center gap-3 mt-8">
-        {testimonials.map((_, i) => (
-          <span
-            key={i}
-            onClick={() => setCurrent(i)}
-            className={`h-3 rounded-full cursor-pointer transition-all ${i === current ? "w-10 bg-green-500" : "w-3 bg-gray-300"
-              }`}
-          ></span>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-export default HomeCard;
+function TestimonialSection({ settings, testimonials }) {
+  const [current, setCurrent] = useState(0);
+  useEffect(() => { if (!testimonials.length) return undefined; const interval = setInterval(() => setCurrent((value) => (value + 1) % testimonials.length), 6000); return () => clearInterval(interval); }, [testimonials.length]);
+  if (!testimonials.length) return <section className="bg-white px-6 py-20"><h2 className="mb-10 text-center text-3xl font-bold md:text-5xl">{settingValue(settings, "testimonialsTitle", "What Clients Say")}</h2><p className="text-center text-gray-500">Testimonials will appear here once published from the dashboard.</p></section>;
+  const item = testimonials[current]; const data = item.data || {}; const quote = renderableValue(data.quote || data.message || item.excerpt, "From start to finish, the experience was smooth and professional."); const name = renderableValue(data.name || item.title, "Client"); const contact = renderableValue(data.email || data.role || data.company, "Client"); const image = renderableValue(item.image || data.image, "/pic1.jpg");
+  return <section className="bg-white px-6 py-20"><div className="mx-auto mb-10 max-w-7xl text-center"><h2 className="text-3xl font-bold md:text-5xl">{settingValue(settings, "testimonialsTitle", "What Clients Say")}</h2></div><div className="relative mx-auto max-w-6xl"><div className="flex flex-col items-center justify-center gap-8 md:flex-row md:gap-16"><div className="h-64 w-64 overflow-hidden rounded-2xl shadow-xl md:h-80 md:w-80"><img src={image} alt={name} className="h-full w-full object-cover" /></div><div className="relative flex-1 rounded-3xl bg-green-50 p-8 shadow-lg"><span className="absolute -left-1 -top-6 text-6xl text-green-500">“</span><p className="text-lg italic text-gray-700">{quote}</p><div className="mt-6 text-right"><p className="font-bold text-gray-900">{name}</p><p className="text-sm text-green-500">{contact}</p></div></div></div><div className="mt-8 flex justify-center gap-3">{testimonials.map((testimonial, index) => <button type="button" key={testimonial._id} onClick={() => setCurrent(index)} aria-label={`Show testimonial ${index + 1}`} className={`h-3 rounded-full transition-all ${index === current ? "w-10 bg-green-500" : "w-3 bg-gray-300"}`} />)}</div></div></section>;
+}

@@ -1,282 +1,79 @@
-import React from "react";
-import { BookOpen, Code2, ExternalLink, Award, Languages, ChevronRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { BookOpen, Code2, Award, Languages, ChevronRight } from "lucide-react";
+import { APIsRequestService } from "../Services/APIsRequestService";
+
+const fallbackSkills = ["React.js", "React Native", "Tailwind CSS", "Frontend Dev", "Backend Dev", "Figma Design", "JavaScript", "Node.js", "MongoDB", "GitHub", "Netlify", "Vercel", "TypeScript", "VS Code"];
+const fallbackCertificates = [{ title: "High School Diploma", sub: "MCE, Rwanda" }, { title: "Full-Stack Development", sub: "Alight Coding School" }, { title: "Duolingo International", sub: "Duolingo Platform" }];
+const fallbackLanguages = [{ name: "Kinyarwanda", flag: "🇷🇼" }, { name: "English", flag: "🇬🇧" }];
+const fallbackIcons = [
+  ["HTML", "https://skillicons.dev/icons?i=html"], ["CSS", "https://skillicons.dev/icons?i=css"], ["JavaScript", "https://skillicons.dev/icons?i=js"], ["React", "https://skillicons.dev/icons?i=react"], ["TypeScript", "https://skillicons.dev/icons?i=typescript"], ["Tailwind", "https://skillicons.dev/icons?i=tailwind"], ["Next.js", "https://skillicons.dev/icons?i=nextjs"], ["Node.js", "https://skillicons.dev/icons?i=nodejs"], ["Express", "https://skillicons.dev/icons?i=express"], ["MongoDB", "https://skillicons.dev/icons?i=mongodb"], ["Git", "https://skillicons.dev/icons?i=git"], ["GitHub", "https://skillicons.dev/icons?i=github"], ["Figma", "https://skillicons.dev/icons?i=figma"], ["VS Code", "https://skillicons.dev/icons?i=vscode"], ["Vercel", "https://skillicons.dev/icons?i=vercel"], ["Netlify", "https://skillicons.dev/icons?i=netlify"],
+];
 
 export function AboutMeCard() {
-  const skills = [
-    "React.js",
-    "Tailwind CSS",
-    "Frontend Dev",
-    "Backend Dev",
-    "Figma Design",
-    "JavaScript",
-    "Node.js",
-    "MongoDB",
-    "GitHub",
-    "Netlify",
-    "Vercel",
-    "TypeScript",
-    "VS Code",
-  ];
+  const [content, setContent] = useState({ settings: {}, skills: [], certificates: [], languages: [], education: [] });
+  useEffect(() => {
+    Promise.all([
+      APIsRequestService.GetPortfolioSettingsAPI().then((r) => r.json()),
+      ...["skills", "certificates", "languages", "education"].map((kind) => APIsRequestService.GetPublicContentAPI(kind, { limit: 100 }).then((r) => r.json())),
+    ]).then(([settings, skills, certificates, languages, education]) => setContent({ settings: settings.data || {}, skills: skills.data?.items || [], certificates: certificates.data?.items || [], languages: languages.data?.items || [], education: education.data?.items || [] })).catch(() => {});
+  }, []);
 
-  const certificates = [
-    { title: "High School Diploma", sub: "MCE, Rwanda" },
-    { title: "Full-Stack Development", sub: "Alight Coding School" },
-    { title: "Duolingo International", sub: "Duolingo Platform" },
-   
-  ];
+  const { settings } = content;
+  const setting = (name) => settings[name.toLowerCase()] || settings[name] || "";
+  const skills = content.skills.length ? content.skills : fallbackSkills.map((title) => ({ title, data: {} }));
+  const certificates = content.certificates.length ? content.certificates.map((item) => ({ title: item.title, sub: item.data?.institution || item.excerpt })) : fallbackCertificates;
+  const languages = content.languages.length ? content.languages.map((item) => ({ name: item.title, flag: item.data?.flag || "🌐", level: item.data?.level })) : fallbackLanguages;
+  const education = content.education[0]?.title ? `${content.education[0].title}${content.education[0].data?.institution ? ` — ${content.education[0].data.institution}` : ""}` : "Full-Stack Development — Alight Coding School";
+  const icons = content.skills.map((item) => [item.title, item.data?.icon || item.data?.iconUrl || item.icon || item.image]).filter(([, icon]) => Boolean(icon));
+  const groupedIcons = icons.length ? {
+    frontend: icons.filter(([name]) => (content.skills.find((item) => item.title === name)?.data?.category || "frontend") === "frontend"),
+    backend: icons.filter(([name]) => content.skills.find((item) => item.title === name)?.data?.category === "backend"),
+    tools: icons.filter(([name]) => content.skills.find((item) => item.title === name)?.data?.category === "tools"),
+  } : {
+    frontend: fallbackIcons.slice(0, 7),
+    backend: fallbackIcons.slice(7, 10),
+    tools: fallbackIcons.slice(10),
+  };
+  const badges = content.skills.map((item) => item.data?.badge).filter(Boolean);
+  const profileImage = setting("aboutImage") || "pic2.jpg";
+  const defaultIntro = `Hi! I'm ${setting("aboutName") || "Tuyikunde Jackson"}, a ${setting("aboutRole") || "Full Stack Software Developer"} passionate about building clean, modern, and user-friendly websites from ${setting("aboutLocation") || "Rwanda 🇷🇼"}.`;
+  const intro = setting("aboutIntro") || defaultIntro;
+  const body = setting("aboutBody") || "I specialize in frontend development, turning creative designs into pixel-perfect, responsive applications using React, Tailwind CSS, and Node.js. I love solving real-world problems with elegant code.";
+  const name = setting("aboutName") || "Tuyikunde Jackson";
+  const role = setting("aboutRole") || "Full Stack Software Developer";
 
-  const languages = [
-    { name: "Kinyarwanda",  flag: "🇷🇼", color: "bg-green-100 text-green-700" },
-    { name: "English",  flag: "🇬🇧", color: "bg-blue-100 text-blue-700" },
-  ];
+  return <>
+    <section className="relative overflow-hidden bg-white px-6 py-24 font-sans text-gray-800 md:px-16">
+      <div className="mb-20 text-center"><h2 className="text-5xl font-extrabold uppercase tracking-tight md:text-7xl">ABOUT <span className="text-green-500">ME</span></h2><p className="mt-3 text-sm font-bold uppercase tracking-widest text-gray-500">{setting("aboutTagline") || "Who I am & what I do"}</p></div>
+      <div className="mx-auto grid max-w-6xl items-center gap-16 md:grid-cols-2"><div className="flex justify-center"><div className="group relative"><div className="absolute -inset-4 rounded-3xl bg-green-400/20 blur-xl transition-colors duration-500 group-hover:bg-green-400/30" /><div className="relative overflow-hidden rounded-3xl shadow-2xl transition-transform duration-500 group-hover:scale-105"><img src={profileImage} alt={name} className="w-full max-w-sm object-cover transition duration-700" /></div></div></div><div className="space-y-8"><div className="space-y-6 text-lg leading-relaxed text-gray-700"><p>{highlightIntro(intro, name, role)}</p><p>{highlightSkills(body, skills.map((skill) => skill.title))}</p></div><div><h3 className="mb-4 flex items-center gap-2 text-2xl font-black uppercase italic tracking-tight text-black"><Code2 className="h-6 w-6 text-green-500" />Skills & Expertise</h3><div className="flex flex-wrap gap-2.5">{skills.map((skill) => <span key={skill._id || skill.title} className="cursor-default rounded-xl bg-green-500 px-3.5 py-1.5 text-sm font-bold uppercase tracking-wide text-white transition-colors duration-200 hover:bg-green-600">{skill.title}</span>)}</div></div></div></div>
+      <IconGroup title="Frontend" icons={groupedIcons.frontend} />
+      <IconGroup title="Backend & Database" icons={groupedIcons.backend} />
+      <IconGroup title="Tools & Platforms" icons={groupedIcons.tools} />
+      {badges.length > 0 && <div className="mx-auto mt-12 flex max-w-6xl flex-wrap justify-center gap-2">{badges.map((url) => <img key={url} src={url} alt="technology badge" />)}</div>}
+    </section>
+    <section className="bg-gray-50 px-6 py-24 font-sans md:px-16"><div className="mx-auto max-w-5xl"><div className="mb-16 text-center"><h2 className="text-4xl font-extrabold uppercase tracking-tight text-gray-800 md:text-5xl">Credentials & <span className="text-green-500">Languages</span></h2><p className="mt-3 text-sm font-bold uppercase tracking-widest text-gray-500">Some of my certifications & spoken languages</p></div><div className="grid grid-cols-1 gap-8 md:grid-cols-2"><div className="rounded-2xl border border-gray-100 bg-white p-8 shadow-lg transition-all duration-300 hover:border-green-200 hover:shadow-xl"><div className="mb-6 flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-100"><Award className="h-5 w-5 text-green-600" /></div><h4 className="text-xl font-bold text-slate-800">Certificates & Award</h4></div><ul className="space-y-4">{certificates.map((cert, index) => <li key={`${cert.title}-${index}`} className="group flex items-start gap-3"><ChevronRight className="mt-1 h-4 w-4 shrink-0 text-green-500 transition-transform group-hover:translate-x-1" /><div><span className="font-semibold text-slate-800">{cert.title}</span><span className="block text-sm text-slate-500">— {cert.sub || ""}</span></div></li>)}</ul></div><div className="rounded-2xl border border-gray-100 bg-white p-8 shadow-lg transition-all duration-300 hover:border-green-200 hover:shadow-xl"><div className="mb-6 flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100"><Languages className="h-5 w-5 text-blue-600" /></div><h4 className="text-xl font-bold text-slate-800">Languages</h4></div><div className="space-y-5">{languages.map((lang) => <div key={lang.name} className="flex items-center justify-between rounded-xl bg-gray-50 p-4"><div className="flex items-center gap-3"><span className="text-2xl">{lang.flag}</span><span className="text-lg font-semibold text-slate-800">{lang.name}</span></div>{lang.level && <span className="text-xs text-gray-500">{lang.level}</span>}</div>)}</div><div className="mt-8 rounded-xl border border-green-100 bg-green-50 p-4"><div className="mb-1 flex items-center gap-2"><BookOpen className="h-4 w-4 text-green-600" /><span className="text-sm font-bold text-green-800">Education</span></div><p className="text-sm text-green-700">{education}</p></div></div></div></div></section>
+  </>;
+}
 
-  const frontendIcons = [
-    { name: "HTML", src: "https://skillicons.dev/icons?i=html" },
-    { name: "CSS", src: "https://skillicons.dev/icons?i=css" },
-    { name: "JavaScript", src: "https://skillicons.dev/icons?i=js" },
-    { name: "React", src: "https://skillicons.dev/icons?i=react" },
-    { name: "TypeScript", src: "https://skillicons.dev/icons?i=typescript" },
-    { name: "Tailwind", src: "https://skillicons.dev/icons?i=tailwind" },
-    { name: "Next.js", src: "https://skillicons.dev/icons?i=nextjs" },
-  ];
+function IconGroup({ title, icons }) { return <div className="mx-auto mt-20 max-w-6xl"><h4 className="mb-5 text-center text-sm font-bold uppercase tracking-widest text-gray-400">{title}</h4><div className="flex flex-wrap justify-center gap-5">{icons.map(([name, src]) => <div key={`${name}-${src}`} title={name} className="flex h-14 w-14 items-center justify-center rounded-2xl border border-gray-100 bg-gray-50 transition-all duration-300 hover:scale-110 hover:border-green-300 hover:shadow-lg"><img src={src} alt={name} className="h-8 w-8" /></div>)}</div></div>; }
 
-  const backendIcons = [
-    { name: "Node.js", src: "https://skillicons.dev/icons?i=nodejs" },
-    { name: "Express", src: "https://skillicons.dev/icons?i=express" },
-    { name: "MongoDB", src: "https://skillicons.dev/icons?i=mongodb" },
-  ];
+function highlightIntro(text, name, role) {
+  const safeName = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const safeRole = role.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const namePattern = name.split(/\s+/).length === 1 ? `(?:Tuyikunde\\s+)?${safeName}` : safeName;
+  const parts = text.split(new RegExp(`(${namePattern}|${safeRole})`, "gi"));
+  return parts.map((part, index) => part.toLowerCase().includes(name.toLowerCase())
+    ? <span key={index} className="font-bold text-green-500">{part}</span>
+    : part.toLowerCase() === role.toLowerCase()
+      ? <span key={index} className="font-bold italic text-black">{part}</span>
+      : part);
+}
 
-  const toolIcons = [
-    { name: "Git", src: "https://skillicons.dev/icons?i=git" },
-    { name: "GitHub", src: "https://skillicons.dev/icons?i=github" },
-    { name: "Figma", src: "https://skillicons.dev/icons?i=figma" },
-    { name: "VS Code", src: "https://skillicons.dev/icons?i=vscode" },
-    { name: "Vercel", src: "https://skillicons.dev/icons?i=vercel" },
-    { name: "Netlify", src: "https://skillicons.dev/icons?i=netlify" },
-  ];
-
- 
-  const badges = [
-    "https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=black",
-    "https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white",
-    "https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black",
-    "https://img.shields.io/badge/Tailwind-06B6D4?style=flat-square&logo=tailwindcss&logoColor=black",
-    "https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=node.js&logoColor=white",
-    "https://img.shields.io/badge/Express-000000?style=flat-square&logo=express&logoColor=white",
-    "https://img.shields.io/badge/MongoDB-47A248?style=flat-square&logo=mongodb&logoColor=white",
-    "https://img.shields.io/badge/Figma-F24E1E?style=flat-square&logo=figma&logoColor=white",
-    "https://img.shields.io/badge/React_Native-61DAFB?style=flat-square&logo=react&logoColor=black",
-    "https://img.shields.io/badge/Git-F05032?style=flat-square&logo=git&logoColor=white",
-    "https://img.shields.io/badge/VS_Code-007ACC?style=flat-square&logo=visualstudiocode&logoColor=white",
-    "https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white",
-    "https://img.shields.io/badge/Netlify-00C7B7?style=flat-square&logo=netlify&logoColor=white",
-  ];
-
-  return (
-    <>
-      {/* ===== ABOUT ME SECTION ===== */}
-      <section className="relative py-24 bg-white text-gray-800 px-6 md:px-16 font-sans overflow-hidden">
-        <div className="text-center mb-20">
-          <h2 className="text-5xl md:text-7xl font-extrabold uppercase tracking-tight">
-            ABOUT <span className="text-green-500">ME</span>
-          </h2>
-          <p className="mt-3 text-gray-500 text-sm tracking-widest uppercase font-bold">
-            Who I am & what I do
-          </p>
-        </div>
-
-        <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-16 items-center">
-        
-          <div className="flex justify-center">
-            <div className="relative group">
-              <div className="absolute -inset-4 bg-green-400/20 rounded-3xl blur-xl group-hover:bg-green-400/30 transition-colors duration-500" />
-              <div className="relative rounded-3xl overflow-hidden shadow-2xl group-hover:scale-105 transition-transform duration-500">
-                <img
-                  src="pic2.jpg"
-                  alt="Tuyikunde Jackson"
-                  className="w-full max-w-sm object-cover transition duration-700"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-8">
-            <div className="text-gray-700 space-y-6 text-lg leading-relaxed">
-              <p>
-                Hi! I'm{" "}
-                <span className="font-bold text-black">Tuyikunde Jackson</span>, a{" "}
-                <span className="text-green-500 font-bold italic">
-                  Full Stack Web Developer
-                </span>{" "}
-                passionate about building clean, modern, and user-friendly websites from{" "}
-                <span className="font-semibold">Rwanda 🇷🇼</span>.
-              </p>
-              <p>
-                I specialize in frontend development, turning creative designs into
-                pixel-perfect, responsive applications using{" "}
-                <span className="font-bold text-black">React, Tailwind CSS, and Node.js</span>.
-                I love solving real-world problems with elegant code.
-              </p>
-            </div>
-
-         
-            <div>
-              <h3 className="font-black text-2xl mb-4 uppercase italic tracking-tight flex items-center gap-2">
-                <Code2 className="w-6 h-6 text-green-500" />
-                Skills & Expertise
-              </h3>
-              <div className="flex flex-wrap gap-2.5">
-                {skills.map((skill) => (
-                  <span
-                    key={skill}
-                    className="bg-green-500 hover:bg-green-600 text-white px-3.5 py-1.5 rounded-xl font-bold text-sm uppercase tracking-wide cursor-default transition-colors duration-200"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Skill Icons — Frontend */}
-        <div className="max-w-6xl mx-auto mt-20">
-          <h4 className="text-center text-sm font-bold uppercase tracking-widest text-gray-400 mb-5">
-            Frontend
-          </h4>
-          <div className="flex flex-wrap justify-center gap-5">
-            {frontendIcons.map((icon) => (
-              <div
-                key={icon.name}
-                className="w-14 h-14 bg-gray-50 rounded-2xl flex items-center justify-center border border-gray-100 hover:border-green-300 hover:shadow-lg hover:scale-110 transition-all duration-300"
-                title={icon.name}
-              >
-                <img src={icon.src} alt={icon.name} className="w-8 h-8" />
-              </div>
-            ))}
-          </div>
-        </div>
-
-       
-        <div className="max-w-6xl mx-auto mt-10">
-          <h4 className="text-center text-sm font-bold uppercase tracking-widest text-gray-400 mb-5">
-            Backend & Database
-          </h4>
-          <div className="flex flex-wrap justify-center gap-5">
-            {backendIcons.map((icon) => (
-              <div
-                key={icon.name}
-                className="w-14 h-14 bg-gray-50 rounded-2xl flex items-center justify-center border border-gray-100 hover:border-green-300 hover:shadow-lg hover:scale-110 transition-all duration-300"
-                title={icon.name}
-              >
-                <img src={icon.src} alt={icon.name} className="w-8 h-8" />
-              </div>
-            ))}
-          </div>
-        </div>
-
-     
-        <div className="max-w-6xl mx-auto mt-10">
-          <h4 className="text-center text-sm font-bold uppercase tracking-widest text-gray-400 mb-5">
-            Tools & Platforms
-          </h4>
-          <div className="flex flex-wrap justify-center gap-5">
-            {toolIcons.map((icon) => (
-              <div
-                key={icon.name}
-                className="w-14 h-14 bg-gray-50 rounded-2xl flex items-center justify-center border border-gray-100 hover:border-green-300 hover:shadow-lg hover:scale-110 transition-all duration-300"
-                title={icon.name}
-              >
-                <img src={icon.src} alt={icon.name} className="w-8 h-8" />
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="max-w-6xl mx-auto mt-12">
-          <div className="flex flex-wrap justify-center gap-2">
-            {badges.map((url, index) => (
-              <img
-                key={index}
-                src={url}
-                alt="tech badge"
-              />
-            ))}
-          </div>
-        </div>
-      </section>
-
-   
-      <section className="py-24 px-6 md:px-16 bg-gray-50 font-sans">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-extrabold uppercase tracking-tight text-gray-800">
-              Credentials & <span className="text-green-500">Languages</span>
-            </h2>
-            <p className="mt-3 text-gray-500 text-sm tracking-widest uppercase font-bold">
-            Some Of my certifications & spoken languages
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-         
-            <div className="bg-white p-8 rounded-2xl shadow-lg border border-gray-100 hover:shadow-xl hover:border-green-200 transition-all duration-300">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center">
-                  <Award className="w-5 h-5 text-green-600" />
-                </div>
-                <h4 className="text-xl font-bold text-slate-800">
-                  Certificates & Awards
-                </h4>
-              </div>
-              <ul className="space-y-4">
-                {certificates.map((cert, index) => (
-                  <li key={index} className="flex items-start gap-3 group">
-                    <ChevronRight className="w-4 h-4 text-green-500 mt-1 flex-shrink-0 group-hover:translate-x-1 transition-transform" />
-                    <div>
-                      <span className="font-semibold text-slate-800">{cert.title}</span>
-                      <span className="text-slate-500 text-sm block">— {cert.sub}</span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="bg-white p-8 rounded-2xl shadow-lg border border-gray-100 hover:shadow-xl hover:border-green-200 transition-all duration-300">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
-                  <Languages className="w-5 h-5 text-blue-600" />
-                </div>
-                <h4 className="text-xl font-bold text-slate-800">Languages</h4>
-              </div>
-              <div className="space-y-5">
-                {languages.map((lang) => (
-                  <div key={lang.name} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
-                    <div className="flex items-center gap-3">
-                      <span className="text-2xl">{lang.flag}</span>
-                      <span className="font-semibold text-slate-800 text-lg">{lang.name}</span>
-                    </div>
-                    
-                  </div>
-                ))}
-              </div>
-
-        
-              <div className="mt-8 p-4 bg-green-50 rounded-xl border border-green-100">
-                <div className="flex items-center gap-2 mb-1">
-                  <BookOpen className="w-4 h-4 text-green-600" />
-                  <span className="font-bold text-sm text-green-800">Education</span>
-                </div>
-                <p className="text-sm text-green-700">
-                  Full-Stack Development — Alight Coding School
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </>
-  );
+function highlightSkills(text, skills) {
+  const terms = [...skills, "React", "Tailwind CSS", "Node.js"].filter(Boolean).sort((a, b) => b.length - a.length);
+  if (!terms.length) return text;
+  const pattern = terms.map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+  return text.split(new RegExp(`(${pattern})`, "gi")).map((part, index) => terms.some((term) => part.toLowerCase() === term.toLowerCase()) ? <strong key={index} className="font-bold text-black">{part}</strong> : part);
 }
 
 export default AboutMeCard;
