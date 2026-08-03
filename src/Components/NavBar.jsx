@@ -29,8 +29,8 @@ export function NavBar() {
           <Link to="/about" className="hover:text-transition-colors hover:text-indigo-500">About</Link>
           <Link to="/services" className="hover:text-transition-colors hover:text-indigo-500">Services</Link>
           <Link to="/projects" className="hover:text-transition-colors hover:text-indigo-500">Projects</Link>
-          <Link to="/contact-me" className="hover:text-transition-colors hover:text-indigo-500">Contactus</Link>
-           <Link to="/login" className="hover:text-indigo-500">Messages</Link>
+          <Link to="/contact-me" className="hover:text-transition-colors hover:text-indigo-500">ContactMe</Link>
+        
           
         </div>
 
@@ -54,8 +54,8 @@ export function NavBar() {
           <Link to="/about" onClick={() => setIsOpen(false)} className="text-xl font-medium text-gray-800 hover:text-indigo-500">About</Link>
           <Link to="/services" onClick={() => setIsOpen(false)} className="text-xl font-medium text-gray-800 hover:text-indig0-500">Services</Link>
         <Link to="/projects" onClick={() => setIsOpen(false)} className="bg-indigo-300 text-black text-center py-4 rounded-xl  hover:bg-indigo-500">Projects</Link>
-         <Link to="/contact-me" onClick={() => setIsOpen(false)} className="bg-indigo-300 text-black text-center py-4 rounded-xl  hover:bg-indigo-500">Contactus</Link>
-          <Link to="/login" onClick={() => setIsOpen(false)} className="bg-indigo-300 text-black text-center py-4 rounded-xl  hover:bg-indigo-500">Messages</Link>
+         <Link to="/contact-me" onClick={() => setIsOpen(false)} className="bg-indigo-300 text-black text-center py-4 rounded-xl  hover:bg-indigo-500">ContactMe</Link>
+         
         
         </div>
       )}
