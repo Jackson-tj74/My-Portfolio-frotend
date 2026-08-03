@@ -1,4 +1,4 @@
-
+import { Link } from "react-router-dom";
 import { Github, Linkedin, Mail, MapPin, Phone, Send, ArrowUpRight } from "lucide-react";
 
 const BentoCard = ({ children, className = "" }) => (
@@ -21,7 +21,7 @@ function ModernBentoFooter() {
           <BentoCard className="md:col-span-6 flex flex-col justify-between min-h-[250px] bg-gradient-to-br from-white to-green-50/30">
             <div>
               <h2 className="text-4xl font-black tracking-tighter">
-                Jackson<span className="text-green-500">.</span>
+                Jackson<span className="text-green-500"><Link to="/login">.</Link></span>
               </h2>
               <p className="mt-4 text-gray-500 max-w-sm leading-relaxed text-sm">
                 Software Developer carving out meaningful digital experiences. 

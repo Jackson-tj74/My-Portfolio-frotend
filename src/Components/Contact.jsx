@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { APIsRequestService } from "../Services/APIsRequestService";
 import { toast, ToastContainer } from "react-toastify";
+
 
 const Contact = () => {
   const [name, setName] = useState("");
@@ -38,7 +40,7 @@ const Contact = () => {
          
         <div className="space-y-8">
           <h1 className="text-5xl md:text-6xl font-extrabold leading-tight">
-            Let’s create <br /><span className="text-green-500">something amazing.</span>
+            Let’s create <br /><span className="text-green-500">something amazing<Link to="/login">.</Link></span>
           </h1>
           <p className="text-gray-600 text-lg">
             Have a project idea or looking to collaborate? Send a message and I’ll respond within 24 hours.
