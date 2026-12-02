@@ -12,10 +12,12 @@ import ProtectedRoute from "../ProtectedRoutes";
 import ContentManager from "./Components/Dasboboard/ContentManager";
 import NotificationsPage from "./Pages/NotificationsPage";
 import AboutManager from "./Components/Dasboboard/AboutManager";
+import AppErrorBoundary from "./Components/AppErrorBoundary";
 
 function App() {
   return (
     <BrowserRouter>
+      <AppErrorBoundary>
       <Routes>
       
         <Route path="/" element={<ShowOut />}>
@@ -51,6 +53,7 @@ function App() {
         
         <Route path="*" element={<Home />} />
       </Routes>
+      </AppErrorBoundary>
     </BrowserRouter>
   );
 }

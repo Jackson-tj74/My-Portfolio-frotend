@@ -4,11 +4,13 @@ import './index.css'
 import App from './App.jsx'
 import { AuthProvider } from './Context/AuthContext.jsx'
 import { NotificationProvider } from './Context/NotificationContext.jsx'
+import { ToastContainer } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
      <AuthProvider>
-       <NotificationProvider><App /></NotificationProvider>
+       <NotificationProvider><App /><ToastContainer position="bottom-right" /></NotificationProvider>
      </AuthProvider>
   </StrictMode>,
 )

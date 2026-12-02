@@ -1,5 +1,5 @@
-export const BASE_URL =
-  `${import.meta.env.VITE_SERVER_URL || "http://localhost:3000"}/api/v1`;
+export const SERVER_URL = (import.meta.env.VITE_SERVER_URL || "http://localhost:3000").replace(/\/$/, "");
+export const BASE_URL = `${SERVER_URL}/api/v1`;
   
 export const AuthHeader = (type) => {
   const token = localStorage.getItem("token");

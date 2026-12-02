@@ -1,64 +1,13 @@
+import { useEffect, useState } from "react";
+import { NavLink } from "react-router-dom";
 
-import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+const links = [["/", "Home"], ["/about", "About"], ["/services", "Services"], ["/projects", "Projects"], ["/contact-me", "Contact Me"]];
+const linkClass = ({ isActive }) => `transition-colors hover:text-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 ${isActive ? "text-green-700" : "text-gray-700"}`;
+
 export function NavBar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  useEffect(() => { const handleScroll = () => setScrolled(window.scrollY > 20); window.addEventListener("scroll", handleScroll, { passive: true }); return () => window.removeEventListener("scroll", handleScroll); }, []);
 
- 
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  return (
-    <nav
-      className={`relative z-[100] w-full border-b border-[#aeb8c7] bg-white px-6 transition-all duration-300 md:px-[52px] ${scrolled ? "py-5 shadow-sm" : "py-7"}`}
-    >
-      <div className="mx-auto flex max-w-[1700px] items-center justify-between">
-        
-       
-        <Link to="/" className="text-2xl font-black tracking-tighter text-gray-900">MY<span className="text-green-500">PORTFOLIO.</span></Link>
-
-        
-        <div className="hidden items-center space-x-12 text-lg font-semibold text-[#344054] md:flex">
-          <Link to="/" className="hover:text-transition-colors hover:text-indigo-500">Home</Link>
-          <Link to="/about" className="hover:text-transition-colors hover:text-indigo-500">About</Link>
-          <Link to="/services" className="hover:text-transition-colors hover:text-indigo-500">Services</Link>
-          <Link to="/projects" className="hover:text-transition-colors hover:text-indigo-500">Projects</Link>
-          <Link to="/contact-me" className="hover:text-transition-colors hover:text-indigo-500">ContactMe</Link>
-        
-          
-        </div>
-
-        
-        <button
-          className="md:hidden p-2 text-gray-900 focus:outline-none"
-          onClick={() => setIsOpen(!isOpen)}
-        >
-          <div className="space-y-1.5">
-            <span className={`block w-6 h-0.5 bg-gray-900 transition-transform ${isOpen ? "rotate-45 translate-y-2" : ""}`}></span>
-            <span className={`block w-6 h-0.5 bg-gray-900 transition-opacity ${isOpen ? "opacity-0" : ""}`}></span>
-            <span className={`block w-6 h-0.5 bg-gray-900 transition-transform ${isOpen ? "-rotate-45 -translate-y-2" : ""}`}></span>
-          </div>
-        </button>
-      </div>
-
-      
-      {isOpen && (
-        <div className="absolute top-full left-0 w-full bg-white shadow-2xl border-t border-gray-50 flex flex-col p-8 space-y-6 md:hidden animate-in slide-in-from-top-5 duration-300">
-          <Link to="/" onClick={() => setIsOpen(false)} className="text-xl font-medium text-gray-800 hover:text-indigo-500">Home</Link>
-          <Link to="/about" onClick={() => setIsOpen(false)} className="text-xl font-medium text-gray-800 hover:text-indigo-500">About</Link>
-          <Link to="/services" onClick={() => setIsOpen(false)} className="text-xl font-medium text-gray-800 hover:text-indig0-500">Services</Link>
-        <Link to="/projects" onClick={() => setIsOpen(false)} className="bg-indigo-300 text-black text-center py-4 rounded-xl  hover:bg-indigo-500">Projects</Link>
-         <Link to="/contact-me" onClick={() => setIsOpen(false)} className="bg-indigo-300 text-black text-center py-4 rounded-xl  hover:bg-indigo-500">ContactMe</Link>
-         
-        
-        </div>
-      )}
-    </nav>
-  );
+  return <nav className={`sticky top-0 z-[80] w-full border-b border-green-100 bg-white/95 px-6 backdrop-blur transition-all duration-300 md:px-[52px] ${scrolled ? "py-4 shadow-sm" : "py-6"}`} aria-label="Primary navigation"><div className="mx-auto flex max-w-[1700px] items-center justify-between"><NavLink to="/" className="text-2xl font-black tracking-tighter text-gray-900">MY<span className="text-green-600">PORTFOLIO.</span></NavLink><div className="hidden items-center space-x-10 text-base font-semibold md:flex">{links.map(([to, label]) => <NavLink key={to} to={to} end={to === "/"} className={linkClass}>{label}</NavLink>)}</div><button type="button" className="rounded-lg p-2 text-gray-900 transition hover:bg-green-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 md:hidden" onClick={() => setIsOpen((open) => !open)} aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={isOpen} aria-controls="mobile-navigation"><span className="sr-only">Menu</span><div className="space-y-1.5" aria-hidden="true"><span className={`block h-0.5 w-6 bg-gray-900 transition-transform ${isOpen ? "translate-y-2 rotate-45" : ""}`} /><span className={`block h-0.5 w-6 bg-gray-900 transition-opacity ${isOpen ? "opacity-0" : ""}`} /><span className={`block h-0.5 w-6 bg-gray-900 transition-transform ${isOpen ? "-translate-y-2 -rotate-45" : ""}`} /></div></button></div>{isOpen && <div id="mobile-navigation" className="absolute left-0 top-full flex w-full flex-col gap-3 border-t border-green-100 bg-white p-6 shadow-xl md:hidden">{links.map(([to, label]) => <NavLink key={to} to={to} end={to === "/"} onClick={() => setIsOpen(false)} className={({ isActive }) => `rounded-xl px-4 py-3 text-lg font-semibold transition ${isActive ? "bg-green-600 text-white" : "text-gray-800 hover:bg-green-50 hover:text-green-700"}`}>{label}</NavLink>)}</div>}</nav>;
 }
