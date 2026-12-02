@@ -18,6 +18,7 @@ function App() {
   return (
     <BrowserRouter>
       <AppErrorBoundary>
+      <main id="main">
       <Routes>
       
         <Route path="/" element={<ShowOut />}>
@@ -53,6 +54,7 @@ function App() {
         
         <Route path="*" element={<Home />} />
       </Routes>
+      </main>
       </AppErrorBoundary>
     </BrowserRouter>
   );

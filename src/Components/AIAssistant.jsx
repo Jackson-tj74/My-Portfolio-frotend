@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Bot, MessageCircle, Send, Trash2, X } from "lucide-react";
 import { APIsRequestService } from "../Services/APIsRequestService";
 
@@ -20,10 +20,20 @@ export default function AIAssistant() {
   const [feedbackState, setFeedbackState] = useState("");
   const sessionId = getSessionId();
 
+const launcherRef = useRef(null);
+
   useEffect(() => {
     APIsRequestService.GetAIHistoryAPI(sessionId).then((response) => response.json()).then((payload) => setMessages(payload.data?.messages || [])).catch(() => {});
     APIsRequestService.GetAIConfigAPI().then((response) => response.json()).then((payload) => setConfig(payload.data || null)).catch(() => {});
   }, [sessionId]);
+
+  useEffect(() => {
+    const handleKeydown = (e) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", handleKeydown);
+    return () => document.removeEventListener("keydown", handleKeydown);
+  }, [open]);
 
   const send = async (event) => {
     event?.preventDefault();
@@ -59,9 +69,9 @@ export default function AIAssistant() {
   const questions = ["Why should I hire Jackson?", "What are his strongest skills?", "Which services can help my project?", "Tell me about his education and certificates."];
 
   return <>
-    <button onClick={() => setOpen(true)} className="fixed bottom-6 right-6 z-[90] flex h-14 w-14 items-center justify-center rounded-full bg-green-600 text-white shadow-2xl hover:bg-green-700" aria-label="Open AI assistant"><MessageCircle /></button>
+    <button onClick={() => setOpen(true)} ref={launcherRef} className="fixed bottom-8 md:bottom-10 right-6 z-[90] flex h-14 w-14 items-center justify-center rounded-full bg-green-600 text-white shadow-2xl hover:bg-green-700" aria-label="Open AI assistant"><MessageCircle /></button>
     {open && <div className="fixed bottom-5 right-5 z-[100] flex h-[min(82vh,650px)] w-[min(92vw,400px)] flex-col overflow-hidden rounded-3xl border border-green-100 bg-white shadow-2xl">
-      <header className="flex items-center justify-between bg-green-600 p-4 text-white"><div className="flex items-center gap-2"><Bot size={20} /><div><h2 className="font-bold">Portfolio Assistant</h2><p className="text-xs text-green-200">{config?.configured ? "Ready to help you hire" : "Configuration check"}</p></div></div><div className="flex gap-2"><button onClick={clear} title="Clear conversation"><Trash2 size={17} /></button><button onClick={() => setOpen(false)} title="Close"><X size={19} /></button></div></header>
+      <header className="flex items-center justify-between bg-green-600 p-4 text-white"><div className="flex items-center gap-2"><Bot size={20} /><div><h2 className="font-bold">Portfolio Assistant</h2><p className="text-xs text-green-200">{config?.configured ? "Ready to help you hire" : "Configuration check"}</p></div></div><div className="flex gap-2"><button onClick={clear} title="Clear conversation"><Trash2 size={17} /></button><button onClick={() => { setOpen(false); launcherRef.current?.focus(); }} title="Close"><X size={19} /></button></div></header>
       <div className="flex-1 space-y-3 overflow-y-auto bg-gray-50 p-4">
         {config && !config.configured && <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">The assistant is offline because the backend AI provider is not configured.</div>}
         {messages.length === 0 && <div className="space-y-3 py-6 text-center text-sm text-gray-500"><p className="font-semibold text-gray-700">Ask about the portfolio</p>{questions.map((question) => <button key={question} onClick={() => setMessage(question)} className="block w-full rounded-xl border bg-white px-3 py-2 text-left hover:border-green-400">{question}</button>)}</div>}
