@@ -13,6 +13,7 @@ const logoOptions = [
   ["Git", "https://skillicons.dev/icons?i=git"], ["GitHub", "https://skillicons.dev/icons?i=github"],
   ["Figma", "https://skillicons.dev/icons?i=figma"], ["VS Code", "https://skillicons.dev/icons?i=vscode"],
   ["Vercel", "https://skillicons.dev/icons?i=vercel"], ["Netlify", "https://skillicons.dev/icons?i=netlify"],
+  ["Java", "https://skillicons.dev/icons?i=java"], ["C++", "https://skillicons.dev/icons?i=cpp"],
 ];
 const kinds = [
   { kind: "skills", label: "Skills & logos", icon: BookOpen },

@@ -53,7 +53,10 @@ export default function Contact() {
         <div className="space-y-8">
           <p className="text-sm font-bold uppercase tracking-[0.2em] text-green-700">Get in touch</p>
           <h1 className="mt-3 text-4xl font-extrabold leading-tight sm:text-5xl md:text-6xl">
-            Let’s create <span className="text-green-600">something amazing.</span>
+            Let’s create{" "}
+            <Link to="/login" className="text-green-600 hover:text-green-700">
+              something amazing.
+            </Link>
           </h1>
           <p className="mt-6 text-lg leading-relaxed text-gray-600">
             Have a project idea or looking to collaborate? Send a message and I’ll respond within 24 hours.
