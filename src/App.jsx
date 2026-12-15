@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Home } from "./Pages/Home";
 import { ShowOut } from "./Components/ShowOut";
 import { AboutI } from "./Pages/AboutI";
@@ -18,7 +18,6 @@ function App() {
   return (
     <BrowserRouter>
       <AppErrorBoundary>
-      <main id="main">
       <Routes>
       
         <Route path="/" element={<ShowOut />}>
@@ -52,9 +51,8 @@ function App() {
            <Route path="/dashboard/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
            <Route path="/dashboard/messages" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
         
-        <Route path="*" element={<Home />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-      </main>
       </AppErrorBoundary>
     </BrowserRouter>
   );

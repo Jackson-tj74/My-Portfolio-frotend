@@ -1,80 +1,55 @@
+import { useState } from "react";
+import { AuthContext } from "./authContext";
 
-import { createContext, useState, useEffect, useContext } from "react";
-
-const AuthContext = createContext();
-
-export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [token, setToken] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-
-  useEffect(() => {
+const getStoredAuth = () => {
+  try {
     const storedUser = localStorage.getItem("chatUser");
     const storedToken = localStorage.getItem("token");
+    const user = storedUser ? JSON.parse(storedUser) : null;
+    const tokenIsValid = storedToken && !["undefined", "null"].includes(storedToken);
 
-    if (storedUser && storedToken && storedToken !== "undefined" && storedToken !== "null") {
-      try {
-        const parsedUser = JSON.parse(storedUser);
-        if (parsedUser?.id || parsedUser?._id || parsedUser?.email) {
-          setUser(parsedUser);
-          setToken(storedToken);
-        } else {
-          localStorage.removeItem("chatUser");
-          localStorage.removeItem("token");
-        }
-      } catch {
-        localStorage.removeItem("chatUser");
-        localStorage.removeItem("token");
-      }
+    if (tokenIsValid && (user?.id || user?._id || user?.email)) {
+      return { user, token: storedToken };
     }
-
-    setLoading(false);
-  }, []);
-
-
-  const login = (data) => {
-    if (!data?.user || !data?.token) return false;
-    setUser(data.user);
-    setToken(data.token);
-
-    localStorage.setItem("chatUser", JSON.stringify(data.user));
-    localStorage.setItem("token", data.token);
-    return true;
-  };
-
-  
-  const logout = () => {
-    setUser(null);
-    setToken(null);
 
     localStorage.removeItem("chatUser");
     localStorage.removeItem("token");
+  } catch {
+    localStorage.removeItem("chatUser");
+    localStorage.removeItem("token");
+  }
+
+  return { user: null, token: null };
+};
+
+export function AuthProvider({ children }) {
+  const [auth, setAuth] = useState(getStoredAuth);
+
+  const login = (data) => {
+    if (!data?.user || !data?.token) return false;
+    localStorage.setItem("chatUser", JSON.stringify(data.user));
+    localStorage.setItem("token", data.token);
+    setAuth({ user: data.user, token: data.token });
+    return true;
+  };
+
+  const logout = () => {
+    localStorage.removeItem("chatUser");
+    localStorage.removeItem("token");
+    setAuth({ user: null, token: null });
   };
 
   return (
     <AuthContext.Provider
       value={{
-        user,
-        token,
+        ...auth,
         login,
         logout,
-        loading,
-        isAuthenticated: !!user,
+        loading: false,
+        isAuthenticated: Boolean(auth.user),
       }}
     >
-      {!loading && children}
+      {children}
     </AuthContext.Provider>
   );
-};
-
-
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-
-  if (!context) {
-    throw new Error("useAuth must be used within AuthProvider");
-  }
-
-  return context;
-};
+}

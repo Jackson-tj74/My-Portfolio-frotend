@@ -1,7 +1,8 @@
 import { useState } from "react";
 import DashboardNav from "./DasbordNav";
 import Sidebar from "./SideBar";
-import { ThemeProvider, useDashboardTheme } from "../../Context/ThemeContext";
+import { ThemeProvider } from "../../Context/ThemeContext";
+import { useDashboardTheme } from "../../Context/useDashboardTheme";
 
 export default function DashboardFrame({ children, className = "" }) {
   return <ThemeProvider><ThemedDashboardFrame className={className}>{children}</ThemedDashboardFrame></ThemeProvider>;
@@ -12,7 +13,7 @@ function ThemedDashboardFrame({ children, className = "" }) {
   const { theme } = useDashboardTheme();
 
   return (
-    <div className={`dashboard-theme dashboard-theme-${theme} flex min-h-screen bg-[var(--dashboard-bg)] text-[var(--dashboard-text)]`}>
+    <div className={`dashboard-theme dashboard-theme-${theme} dashboard-shell flex min-h-screen bg-[var(--dashboard-bg)] text-[var(--dashboard-text)]`}>
       {/* Sidebar */}
       <Sidebar isExpanded={expanded} setIsExpanded={setExpanded} />
 
@@ -34,7 +35,7 @@ function ThemedDashboardFrame({ children, className = "" }) {
         <DashboardNav onMenuClick={() => setExpanded(!expanded)} />
 
         {/* Page content */}
-        <main className={`min-h-[calc(100vh-4rem)] flex-1 bg-[var(--dashboard-bg)] px-6 py-6 lg:px-8 ${className}`}>
+        <main id="main" className={`dashboard-content min-h-[calc(100vh-4rem)] flex-1 bg-[var(--dashboard-bg)] px-6 py-6 lg:px-8 ${className}`}>
           {children}
         </main>
       </div>

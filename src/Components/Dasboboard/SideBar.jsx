@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
-  BarChart3, Bell, BriefcaseBusiness, ChevronDown, ChevronRight,
-  FileText, FolderKanban, GraduationCap, LayoutDashboard, LogOut,
-  MessageSquare, Settings, Sparkles, Star, UserRound, Wrench,
-  Layers3, Menu, X, Users, Award, UserRoundPen
+  Bell, BriefcaseBusiness, ChevronDown, ChevronRight, FileText,
+  FolderKanban, GraduationCap, LayoutDashboard, LogOut, Settings,
+  UserRound, Wrench, Layers3, X, Award, UserRoundPen
 } from "lucide-react";
-import { useAuth } from "../../Context/AuthContext";
+import { useAuth } from "../../Context/useAuth";
 
 const NAV_SECTIONS = [
   {
@@ -54,28 +53,28 @@ export default function Sidebar({ isExpanded = true, setIsExpanded }) {
     if (window.innerWidth < 1024 && setIsExpanded) setIsExpanded(false);
   };
 
-  const activeLinkClass = "bg-white text-green-700 font-bold shadow-sm";
-  const inactiveLinkClass = "text-green-100 hover:bg-white/10 hover:text-white";
+  const activeLinkClass = "is-active";
+  const inactiveLinkClass = "";
 
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-[60] flex flex-col transition-all duration-300 ${
+      className={`dashboard-sidebar fixed inset-y-0 left-0 z-[60] flex flex-col transition-all duration-300 ${
         isExpanded ? "w-64" : "w-0 lg:w-16"
       } overflow-hidden`}
       style={{ background: "var(--dashboard-sidebar)" }}
     >
       {/* Logo */}
-      <div className="flex h-16 items-center gap-3 px-4 border-b border-white/10">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white shadow">
-          <Sparkles size={18} className="text-green-600" />
+      <div className="dashboard-sidebar__brand flex h-16 items-center gap-3 px-4">
+        <div className="dashboard-monogram flex h-9 w-9 shrink-0 items-center justify-center">
+          <span>TJ</span>
         </div>
         {isExpanded && (
-          <span className="text-white font-bold text-lg tracking-tight whitespace-nowrap">
-            Portfolio OS
+          <span className="dashboard-brand-name whitespace-nowrap">
+            Portfolio
           </span>
         )}
         <button
-          className="ml-auto text-white/60 hover:text-white lg:hidden"
+          className="dashboard-sidebar__close ml-auto lg:hidden"
           onClick={() => setIsExpanded(false)}
         >
           <X size={18} />
@@ -87,7 +86,7 @@ export default function Sidebar({ isExpanded = true, setIsExpanded }) {
         {NAV_SECTIONS.map((section) => (
           <div key={section.label}>
             {isExpanded && (
-              <p className="mb-1 px-3 text-[10px] font-extrabold tracking-[.18em] text-green-300/70">
+              <p className="dashboard-nav-section mb-1 px-3 text-[10px] font-extrabold tracking-[.18em]">
                 {section.label}
               </p>
             )}
@@ -97,8 +96,8 @@ export default function Sidebar({ isExpanded = true, setIsExpanded }) {
                   <div key={item.label}>
                     <button
                       onClick={() => setOpenGroup(openGroup === item.label ? null : item.label)}
-                      className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
-                        openGroup === item.label ? "bg-white/15 text-white font-semibold" : inactiveLinkClass
+                      className={`dashboard-group-toggle flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
+                        openGroup === item.label ? "is-open" : inactiveLinkClass
                       }`}
                     >
                       <item.icon size={18} className="shrink-0" />
@@ -119,9 +118,7 @@ export default function Sidebar({ isExpanded = true, setIsExpanded }) {
                             to={child.path}
                             onClick={closeMobile}
                             className={({ isActive }) =>
-                              `flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${
-                                isActive ? "text-white font-semibold" : "text-green-200/80 hover:text-white"
-                              }`
+                              `dashboard-child-link flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${isActive ? "is-active" : ""}`
                             }
                           >
                             <span className="h-1.5 w-1.5 rounded-full bg-current shrink-0" />
@@ -137,7 +134,7 @@ export default function Sidebar({ isExpanded = true, setIsExpanded }) {
                     to={item.path}
                     onClick={closeMobile}
                     className={({ isActive }) =>
-                      `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all ${
+                      `dashboard-nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all ${
                         isActive ? activeLinkClass : inactiveLinkClass
                       }`
                     }
@@ -153,10 +150,10 @@ export default function Sidebar({ isExpanded = true, setIsExpanded }) {
       </nav>
 
       {/* Sign out */}
-      <div className="border-t border-white/10 p-3">
+      <div className="dashboard-sidebar__footer p-3">
         <button
           onClick={() => { logout(); navigate("/login"); }}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-green-200 hover:bg-white/10 hover:text-white transition-colors"
+          className="dashboard-signout flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors"
         >
           <LogOut size={18} className="shrink-0" />
           {isExpanded && <span>Sign out</span>}

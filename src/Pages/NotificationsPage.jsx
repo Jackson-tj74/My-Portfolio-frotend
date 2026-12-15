@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { CheckCheck, Trash2, Bell } from "lucide-react";
 import { toast } from "react-toastify";
 import { APIsRequestService } from "../Services/APIsRequestService";
-import { useNotifications } from "../Context/NotificationContext";
+import { useNotifications } from "../Context/useNotifications";
 import DashboardFrame from "../Components/Dasboboard/DashboardFrame";
 
 export default function NotificationsPage() {
@@ -15,7 +15,7 @@ export default function NotificationsPage() {
     loadNotifications({ page, limit: 20 })
       .then((data) => setPages(data?.pagination?.pages || 1))
       .catch((err) => toast.error(err.message));
-  }, [page]);
+  }, [page, loadNotifications]);
 
   const markRead = async (id) => {
     const res = await APIsRequestService.MarkNotificationReadAPI(id);

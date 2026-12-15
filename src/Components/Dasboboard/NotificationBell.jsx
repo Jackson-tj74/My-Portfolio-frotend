@@ -1,6 +1,6 @@
 import { Bell } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { useNotifications } from "../../Context/NotificationContext";
+import { useNotifications } from "../../Context/useNotifications";
 
 export default function NotificationBell() {
   const { unread } = useNotifications() || { unread: 0 };
@@ -8,7 +8,7 @@ export default function NotificationBell() {
   return (
     <button
       onClick={() => navigate("/dashboard/notifications")}
-      className="relative rounded-lg p-2 text-gray-500 hover:bg-gray-100 transition-colors"
+      className="dashboard-topbar__icon relative rounded-lg p-2 transition-colors"
       aria-label={`${unread} unread notifications`}
     >
       <Bell size={18} />

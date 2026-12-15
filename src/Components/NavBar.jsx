@@ -1,13 +1,66 @@
-import { useEffect, useState } from "react";
-import { NavLink } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Menu, X } from "lucide-react";
 
-const links = [["/", "Home"], ["/about", "About"], ["/services", "Services"], ["/projects", "Projects"], ["/contact-me", "Contact Me"]];
-const linkClass = ({ isActive }) => `transition-colors hover:text-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 ${isActive ? "text-green-700" : "text-gray-700"}`;
+const links = [
+  ["/#about", "About"],
+  ["/#skills", "Skills"],
+  ["/#experience", "Experience"],
+  ["/#projects", "Projects"],
+  ["/#services", "Services"],
+];
 
 export function NavBar() {
   const [isOpen, setIsOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => { const handleScroll = () => setScrolled(window.scrollY > 20); window.addEventListener("scroll", handleScroll, { passive: true }); return () => window.removeEventListener("scroll", handleScroll); }, []);
+  const menuButtonRef = useRef(null);
 
-  return <nav className={`sticky top-0 z-[80] w-full border-b border-green-100 bg-white/95 px-6 backdrop-blur transition-all duration-300 md:px-[52px] ${scrolled ? "py-4 shadow-sm" : "py-6"}`} aria-label="Primary navigation"><div className="mx-auto flex max-w-[1700px] items-center justify-between"><NavLink to="/" className="text-2xl font-black tracking-tighter text-gray-900">MY<span className="text-green-600">PORTFOLIO.</span></NavLink><div className="hidden items-center space-x-10 text-base font-semibold md:flex">{links.map(([to, label]) => <NavLink key={to} to={to} end={to === "/"} className={linkClass}>{label}</NavLink>)}</div><button type="button" className="rounded-lg p-2 text-gray-900 transition hover:bg-green-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 md:hidden" onClick={() => setIsOpen((open) => !open)} aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={isOpen} aria-controls="mobile-navigation"><span className="sr-only">Menu</span><div className="space-y-1.5" aria-hidden="true"><span className={`block h-0.5 w-6 bg-gray-900 transition-transform ${isOpen ? "translate-y-2 rotate-45" : ""}`} /><span className={`block h-0.5 w-6 bg-gray-900 transition-opacity ${isOpen ? "opacity-0" : ""}`} /><span className={`block h-0.5 w-6 bg-gray-900 transition-transform ${isOpen ? "-translate-y-2 -rotate-45" : ""}`} /></div></button></div>{isOpen && <div id="mobile-navigation" className="absolute left-0 top-full flex w-full flex-col gap-3 border-t border-green-100 bg-white p-6 shadow-xl md:hidden">{links.map(([to, label]) => <NavLink key={to} to={to} end={to === "/"} onClick={() => setIsOpen(false)} className={({ isActive }) => `rounded-xl px-4 py-3 text-lg font-semibold transition ${isActive ? "bg-green-600 text-white" : "text-gray-800 hover:bg-green-50 hover:text-green-700"}`}>{label}</NavLink>)}</div>}</nav>;
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [isOpen]);
+
+  const closeMenu = () => setIsOpen(false);
+
+  return (
+    <header className="site-header">
+      <nav aria-label="Primary navigation" className="site-nav page-width">
+        <a href="/#home" className="site-brand" aria-label="Tuyikunde Jackson, home">
+          <span aria-hidden="true">TJ</span>
+          <span className="site-brand__name">Tuyikunde Jackson</span>
+        </a>
+
+        <div className="site-links">
+          {links.map(([href, label]) => <a key={label} href={href} className="site-link">{label}</a>)}
+          <a href="/#contact" className="site-cta">Contact me</a>
+        </div>
+
+        <button
+          ref={menuButtonRef}
+          type="button"
+          onClick={() => setIsOpen((open) => !open)}
+          className="site-menu-button"
+          aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={isOpen}
+          aria-controls="mobile-navigation"
+        >
+          {isOpen ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
+        </button>
+      </nav>
+
+      {isOpen && (
+        <div id="mobile-navigation" className="mobile-navigation">
+          <nav aria-label="Mobile navigation" className="page-width">
+            {links.map(([href, label]) => <a key={label} href={href} onClick={closeMenu}>{label}</a>)}
+            <a href="/#contact" className="mobile-cta" onClick={closeMenu}>Contact me</a>
+          </nav>
+        </div>
+      )}
+    </header>
+  );
 }

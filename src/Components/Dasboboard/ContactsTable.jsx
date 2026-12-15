@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { toast, ToastContainer } from "react-toastify";
+import { useCallback, useEffect, useState } from "react";
+import { toast } from "react-toastify";
 import { FaArchive, FaCheck, FaSearch, FaTrash } from "react-icons/fa";
 import { APIsRequestService } from "../../Services/APIsRequestService";
 
@@ -8,7 +8,7 @@ const ContactsTable = ({ onChanged }) => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
 
-  const fetchMessages = async (query = search) => {
+  const fetchMessages = useCallback(async (query = "") => {
     try {
       const response = await APIsRequestService.GetMessagesAPI(query ? { search: query } : {});
       const data = await response.json();
@@ -19,9 +19,9 @@ const ContactsTable = ({ onChanged }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  useEffect(() => { fetchMessages(""); }, []);
+  useEffect(() => { fetchMessages(""); }, [fetchMessages]);
 
   const handleDelete = async (messageId) => {
     if (!window.confirm("Are you sure you want to delete this message?")) return;
@@ -30,7 +30,7 @@ const ContactsTable = ({ onChanged }) => {
       const data = await response.json();
       if (!response.ok) throw new Error(data.message);
       toast.success(data.message);
-      setMessages(messages.filter((msg) => msg._id !== messageId));
+      setMessages((current) => current.filter((msg) => msg._id !== messageId));
       onChanged?.();
     } catch (error) {
       toast.error(error.message);
@@ -49,8 +49,6 @@ const ContactsTable = ({ onChanged }) => {
 
   return (
     <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
-      <ToastContainer />
-
       {/* Header */}
       <div className="flex flex-col gap-4 border-b border-gray-100 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>

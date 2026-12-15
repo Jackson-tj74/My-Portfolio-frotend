@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { Plus, Save, Trash2, X, Image as ImageIcon, UploadCloud, FolderKanban, Settings } from "lucide-react";
 import { toast } from "react-toastify";
 import { APIsRequestService } from "../../Services/APIsRequestService";
@@ -62,7 +62,7 @@ export default function ContentManager() {
   const [selectedIconFile, setSelectedIconFile] = useState(null);
   const fileInputRef = useRef(null);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     try {
       const response = await APIsRequestService.GetAdminContentAPI(kind, { limit: 100 });
@@ -70,9 +70,9 @@ export default function ContentManager() {
       if (!response.ok) throw new Error(payload.message || payload.error || "Unable to load content");
       setItems(payload.data?.items || []);
     } catch (error) { toast.error(error.message); } finally { setLoading(false); }
-  };
+  }, [kind]);
 
-  useEffect(() => { load(); }, [kind]);
+  useEffect(() => { load(); }, [load]);
   useEffect(() => { if (routeKind && kinds.includes(routeKind)) setKind(routeKind); }, [routeKind]);
   useEffect(() => {
     APIsRequestService.GetAdminPortfolioSettingsAPI().then((response) => response.json()).then((payload) => setSettings(payload.data || {})).catch(() => {});
@@ -214,7 +214,7 @@ export default function ContentManager() {
                   <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-gray-400">Short Description</label>
                   <textarea rows="3" value={form.excerpt} onChange={(e) => setForm({ ...form, excerpt: e.target.value })} className="w-full resize-none rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm font-medium text-gray-800 outline-none focus:bg-white focus:ring-2 focus:ring-green-400/30 transition-all" placeholder="Brief summary..." />
                 </div>
-                <ContentFields kind={kind} data={projectData()} excerpt={form.excerpt} onChange={setProjectData} />
+                <ContentFields kind={kind} data={projectData()} excerpt={form.excerpt} onChange={setProjectData} iconPreview={iconPreview} onIconChange={handleIconChange} />
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-gray-400">Status</label>
@@ -406,6 +406,9 @@ function ContentFields({ kind, data, excerpt, onChange, iconPreview, onIconChang
   if (kind === "projects") return <>
     {field("Project category", "category", "Personal, collaboration, client work")}
     {field("Project description", "description", excerpt || "What does this project do?", true)}
+    {field("Problem solved", "problem", "What need or problem does this project address?", true)}
+    <Field label="Main features (comma separated)" value={Array.isArray(data.features) ? data.features.join(", ") : data.features || ""} onChange={(value) => onChange("features", value.split(",").map((feature) => feature.trim()).filter(Boolean))} placeholder="Authentication, search, notifications" />
+    {field("My contribution", "contribution", "What parts did you design or build?", true)}
     <Field label="Technologies / tags" value={tags} onChange={(value) => onChange("tags", value.split(",").map((tag) => tag.trim()).filter(Boolean))} placeholder="React, Tailwind, Node.js" />
     {field("GitHub URL", "github", "https://github.com/...")}
     {field("Live demo URL", "demo", "https://...")}
@@ -419,7 +422,7 @@ function ContentFields({ kind, data, excerpt, onChange, iconPreview, onIconChang
   </>;
 
   if (kind === "skills") return <>
-    <SelectField label="Skill group" value={data.category || "frontend"} onChange={(value) => onChange("category", value)} options={[["frontend", "Frontend"], ["backend", "Backend & Database"], ["tools", "Tools & Platforms"]]} />
+    <SelectField label="Skill group" value={data.category || "frontend"} onChange={(value) => onChange("category", value)} options={[["frontend", "Frontend"], ["backend", "Backend"], ["database", "Databases"], ["tools", "Tools & Technologies"]]} />
     <SkillIconPicker value={data.icon || ""} onChange={(value) => onChange("icon", value)} />
     <IconUploadField label="Or upload a custom skill logo" preview={iconPreview} onChange={onIconChange} />
     {field("Badge URL (optional)", "badge", "https://...")}

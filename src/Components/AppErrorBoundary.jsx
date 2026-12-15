@@ -16,7 +16,7 @@ export default class AppErrorBoundary extends Component {
     if (!this.state.hasError) return this.props.children;
 
     return (
-      <main className="flex min-h-screen items-center justify-center bg-green-50 px-6 text-center">
+      <main id="main" className="flex min-h-screen items-center justify-center bg-green-50 px-6 text-center">
         <div className="max-w-lg rounded-3xl border border-green-100 bg-white p-8 shadow-xl">
           <p className="text-sm font-bold uppercase tracking-[0.2em] text-green-700">Portfolio notice</p>
           <h1 className="mt-3 text-3xl font-black text-gray-900">Something did not load correctly.</h1>

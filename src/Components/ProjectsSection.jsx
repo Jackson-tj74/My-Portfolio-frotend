@@ -1,37 +1,173 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowUpRight, Github } from "lucide-react";
 import { APIsRequestService } from "../Services/APIsRequestService";
 import PublicDataNotice from "./PublicDataNotice";
 
-const FALLBACK_PROJECTS = [
-  { _id: "portfolio-site", title: "Portfolio Platform", excerpt: "A responsive personal portfolio with a content dashboard, contact workflow, and AI assistant.", data: { category: "Full-stack web application", tags: ["React", "Tailwind CSS", "Node.js"] } },
-  { _id: "collaboration-project", title: "Collaborative Web Solutions", excerpt: "Selected web work focused on useful, accessible, and maintainable digital experiences.", data: { category: "Web development", tags: ["Responsive UI", "JavaScript", "API Integration"] } },
+const portfolioImages = [
+  [/core\s?chat|messaging|chat platform/i, "/Image3.png"],
+  [/online\s?booking|community service/i, "/Image1.png"],
+  [/booking/i, "/Image2.png"],
 ];
 
+const projectImage = (project) => {
+  const explicitImage = project.image || project.data?.image;
+  if (explicitImage) return explicitImage;
+  const identity = `${project.title || ""} ${project.slug || ""} ${project.excerpt || ""}`;
+  return portfolioImages.find(([pattern]) => pattern.test(identity))?.[1] || "";
+};
+
+const displayFeatures = (value) => {
+  if (Array.isArray(value)) return value.filter((item) => typeof item === "string" && item.trim());
+  if (typeof value === "string" && value.trim()) return value.split(/\n|,(?=\s)/).map((item) => item.trim()).filter(Boolean);
+  return [];
+};
+
 export default function ProjectsSection() {
-  const [projects, setProjects] = useState(FALLBACK_PROJECTS);
+  const [projects, setProjects] = useState([]);
   const [settings, setSettings] = useState({});
   const [loading, setLoading] = useState(true);
   const [contentUnavailable, setContentUnavailable] = useState(false);
+  const [activeCategory, setActiveCategory] = useState("All projects");
 
   useEffect(() => {
     let active = true;
     const load = async () => {
-      try {
-        const [projectsResponse, settingsResponse] = await Promise.all([APIsRequestService.GetPublicContentAPI("projects", { limit: 100 }), APIsRequestService.GetPortfolioSettingsAPI()]);
-        if (!projectsResponse.ok || !settingsResponse.ok) throw new Error("Projects unavailable");
-        const [projectsPayload, settingsPayload] = await Promise.all([projectsResponse.json(), settingsResponse.json()]);
-        if (!active) return;
-        setProjects(projectsPayload.data?.items?.length ? projectsPayload.data.items : FALLBACK_PROJECTS);
-        setSettings(settingsPayload.data || {});
-      } catch {
-        if (active) setContentUnavailable(true);
-      } finally {
-        if (active) setLoading(false);
-      }
+      const [projectsResult, settingsResult] = await Promise.allSettled([
+        (async () => {
+          const response = await APIsRequestService.GetPublicContentAPI("projects", { limit: 100 });
+          if (!response.ok) throw new Error("Projects unavailable");
+          return response.json();
+        })(),
+        (async () => {
+          const response = await APIsRequestService.GetPortfolioSettingsAPI();
+          if (!response.ok) throw new Error("Portfolio settings unavailable");
+          return response.json();
+        })(),
+      ]);
+
+      if (!active) return;
+      if (projectsResult.status === "fulfilled") setProjects(projectsResult.value.data?.items || []);
+      else setContentUnavailable(true);
+      if (settingsResult.status === "fulfilled") setSettings(settingsResult.value.data || {});
+      else setContentUnavailable(true);
+      setLoading(false);
     };
     load();
     return () => { active = false; };
   }, []);
 
-  return <section id="projects" className="bg-white px-6 py-16 text-gray-900 md:px-16"><div className="mx-auto max-w-6xl"><div className="mb-12 text-center md:mb-16"><h1 className="text-4xl font-extrabold tracking-tight md:text-6xl">Featured <span className="text-green-600">Projects</span></h1><p className="mt-4 font-medium text-gray-600">A selection of my recent work and experiments.</p><p className="mt-4 text-sm font-bold uppercase tracking-wide text-gray-700">Personal and collaborative projects</p></div>{contentUnavailable && <PublicDataNotice />}{loading ? <div className="py-10 text-center font-medium text-gray-500" role="status">Loading projects…</div> : <div className="grid gap-10 md:grid-cols-2">{projects.map((project) => { const data = project.data || {}; const image = project.image || data.image; const tags = Array.isArray(data.tags || data.technologies) ? (data.tags || data.technologies) : []; return <article key={project._id} className="overflow-hidden rounded-2xl border border-green-100 bg-green-50/40 shadow-md transition hover:-translate-y-1 hover:shadow-xl"><div className="h-64 bg-green-100/70">{image ? <img src={image} alt={project.title} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center px-6 text-center text-sm font-semibold text-green-800">{project.title}</div>}</div><div className="p-6"><p className="mb-2 text-sm font-semibold text-green-700">{data.category || data.owner || "My project"}</p><h2 className="mb-3 text-2xl font-bold">{project.title}</h2><p className="mb-4 text-gray-600">{data.description || project.excerpt}</p>{tags.length > 0 && <div className="mb-5 flex flex-wrap gap-2">{tags.map((tag) => <span key={tag} className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">{tag}</span>)}</div>}<div className="flex flex-wrap gap-4">{data.github && <a href={data.github} target="_blank" rel="noreferrer" className="text-sm font-semibold text-green-800 underline-offset-4 hover:text-green-600 hover:underline">GitHub <span aria-hidden="true">→</span></a>}{data.demo && <a href={data.demo} target="_blank" rel="noreferrer" className="text-sm font-semibold text-green-800 underline-offset-4 hover:text-green-600 hover:underline">Live Demo <span aria-hidden="true">→</span></a>}</div></div></article>; })}</div>}<div className="mt-20 text-center"><p className="mb-6 font-medium text-gray-600">{settings.projectfootertext || "Want to see more of my work?"}</p><div className="flex flex-wrap justify-center gap-4"><a href={settings.projectgithub || "https://github.com/Jackson-tj74"} target="_blank" rel="noreferrer" className="rounded-lg bg-green-700 px-6 py-3 font-semibold text-white transition hover:bg-green-600">GitHub</a><a href={settings.projectlinkedin || "https://linkedin.com/in/tuyikunde-jackson"} target="_blank" rel="noreferrer" className="rounded-lg border border-green-700 px-6 py-3 font-semibold text-green-800 transition hover:bg-green-50">LinkedIn</a></div></div></div></section>;
+  const categories = useMemo(
+    () => ["All projects", ...new Set(projects.map((project) => project.data?.category).filter(Boolean))],
+    [projects],
+  );
+  const visibleProjects = activeCategory === "All projects"
+    ? projects
+    : projects.filter((project) => project.data?.category === activeCategory);
+  const github = settings.projectgithub || settings.projectGitHub || "https://github.com/Jackson-tj74";
+  const linkedin = settings.projectlinkedin || settings.projectLinkedIn || "https://linkedin.com/in/tuyikunde-jackson";
+
+  return (
+    <section id="projects" className="content-section projects-section">
+      <div className="page-width">
+        <header className="section-heading section-heading--left">
+          <p className="eyebrow">04 / Selected work</p>
+          <h2>Projects built to solve real needs.</h2>
+          <p>Published work with its problem, contribution, features, and links where those details are available.</p>
+        </header>
+
+        {categories.length > 2 && (
+          <div className="project-filters" role="group" aria-label="Filter projects by category">
+            {categories.map((category) => (
+              <button
+                key={category}
+                type="button"
+                aria-pressed={activeCategory === category}
+                onClick={() => setActiveCategory(category)}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {contentUnavailable && <PublicDataNotice message="Project content could not be loaded. Please try again later." />}
+
+        {loading ? (
+          <p className="section-loading" role="status">Loading published projects…</p>
+        ) : visibleProjects.length > 0 ? (
+          <div className="project-list">
+            {visibleProjects.map((project, index) => {
+              const data = project.data || {};
+              const image = projectImage(project);
+              const tags = Array.isArray(data.tags || data.technologies)
+                ? (data.tags || data.technologies).filter((tag) => typeof tag === "string" && tag.trim())
+                : typeof data.tags === "string" ? data.tags.split(",").map((tag) => tag.trim()).filter(Boolean) : [];
+              const features = displayFeatures(data.features || data.mainFeatures);
+              const description = data.description || project.excerpt;
+
+              return (
+                <article className="project-entry" key={project._id || project.slug || project.title}>
+                  <div className="project-entry__visual">
+                    {image ? (
+                      <img src={image} alt={`${project.title} application screenshot`} loading="lazy" />
+                    ) : (
+                      <div className="project-entry__no-image" aria-label="No project screenshot provided">
+                        <span>PROJECT {String(index + 1).padStart(2, "0")}</span>
+                        <span>Screenshot not provided</span>
+                      </div>
+                    )}
+                    {data.category && <span className="project-category">{data.category}</span>}
+                  </div>
+
+                  <div className="project-entry__content">
+                    <div className="project-entry__heading">
+                      <div>
+                        <p className="eyebrow">Project {String(index + 1).padStart(2, "0")}</p>
+                        <h3>{project.title}</h3>
+                      </div>
+                      <div className="project-entry__links">
+                        {data.demo && <a href={data.demo} target="_blank" rel="noreferrer">Live demo <ArrowUpRight size={16} aria-hidden="true" /></a>}
+                        {data.github && <a href={data.github} target="_blank" rel="noreferrer"><Github size={16} aria-hidden="true" /> GitHub</a>}
+                      </div>
+                    </div>
+
+                    {description && <p className="project-summary">{description}</p>}
+
+                    {(data.problem || data.contribution || features.length > 0) && (
+                      <dl className="project-details">
+                        {data.problem && <div><dt>Problem</dt><dd>{data.problem}</dd></div>}
+                        {features.length > 0 && <div><dt>Main features</dt><dd><ul>{features.map((feature) => <li key={feature}>{feature}</li>)}</ul></dd></div>}
+                        {data.contribution && <div><dt>My contribution</dt><dd>{data.contribution}</dd></div>}
+                      </dl>
+                    )}
+
+                    {tags.length > 0 && (
+                      <ul className="project-tags" aria-label="Technologies used">
+                        {tags.map((tag) => <li key={tag}>{tag}</li>)}
+                      </ul>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="project-empty" role="status">
+            <p className="eyebrow">Published work</p>
+            <h3>Project details are being prepared.</h3>
+            <p>Explore the repositories for current work and source code.</p>
+            <a className="button button--outline" href={github} target="_blank" rel="noreferrer">Visit GitHub <ArrowUpRight size={16} aria-hidden="true" /></a>
+          </div>
+        )}
+
+        <div className="project-more">
+          <p>{settings.projectfootertext || "Interested in collaborating or learning more?"}</p>
+          <div>
+            <a href={github} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={16} aria-hidden="true" /></a>
+            <a href={linkedin} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={16} aria-hidden="true" /></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 }

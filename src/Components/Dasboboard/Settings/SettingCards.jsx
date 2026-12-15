@@ -1,86 +1,76 @@
-import { useNavigate } from "react-router";
-import { toast, ToastContainer } from "react-toastify";
-import { FaShieldAlt, FaBell, FaLock } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import { FaBell, FaLock, FaShieldAlt } from "react-icons/fa";
 import { APIsRequestService } from "../../../Services/APIsRequestService";
+import { useAuth } from "../../../Context/useAuth";
 
-const SettingsCard = () => {
+export default function SettingsCard() {
   const navigate = useNavigate();
+  const { logout } = useAuth();
 
   const handleDeleteAccount = async () => {
-    if (!window.confirm("Delete account?")) return;
+    if (!window.confirm("Delete your provider account and associated data? This cannot be undone.")) return;
 
     try {
-      const res = await APIsRequestService.DeleteAccountAPI();
-      const data = await res.json();
-
-      if (!res.ok) return toast.error(data.message);
-
-      toast.success(data.message);
-      localStorage.clear();
-
-      setTimeout(() => navigate("/login"), 2000);
-    } catch (err) {
-      toast.error(err.message);
+      const response = await APIsRequestService.DeleteAccountAPI();
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.message || "Unable to delete account");
+      logout();
+      navigate("/login", { replace: true });
+      toast.success(payload.message || "Account deleted");
+    } catch (error) {
+      toast.error(error.message || "Unable to delete account");
     }
   };
 
   return (
     <div className="p-6">
-      <ToastContainer />
-
-      <div className="grid md:grid-cols-2 gap-6">
-
-        {/* Security */}
-        <div className="bg-white rounded-3xl shadow p-6 hover:shadow-lg transition">
-          <div className="flex items-center gap-4 mb-4">
-            <div className="bg-[#34C759]/20 p-3 rounded-full">
-              <FaShieldAlt className="text-[#34C759]" />
-            </div>
+      <div className="grid gap-6 md:grid-cols-2">
+        <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm" aria-labelledby="settings-security-title">
+          <div className="mb-5 flex items-center gap-4">
+            <span className="rounded-lg bg-gray-100 p-3 text-gray-800"><FaShieldAlt aria-hidden="true" /></span>
             <div>
-              <h2 className="font-semibold">Security</h2>
-              <p className="text-sm text-gray-500">Manage security</p>
+              <h2 id="settings-security-title" className="font-semibold">Security</h2>
+              <p className="text-sm text-gray-500">Account security options</p>
             </div>
           </div>
-
-          <button className="w-full p-3 border rounded-xl mb-3 flex gap-2">
-            <FaLock /> Change Password
-          </button>
-
-          <button className="w-full p-3 border rounded-xl flex gap-2">
-            <FaShieldAlt /> 2FA
-          </button>
-        </div>
-
-        {/* Notifications */}
-        <div className="bg-white rounded-3xl shadow p-6 hover:shadow-lg transition">
-          <div className="flex items-center gap-4 mb-4">
-            <div className="bg-[#34C759]/20 p-3 rounded-full">
-              <FaBell className="text-[#34C759]" />
+          <div className="space-y-3">
+            <div className="rounded-lg border border-gray-200 p-3">
+              <p className="flex items-center gap-2 font-medium"><FaLock aria-hidden="true" /> Password changes</p>
+              <p className="mt-1 text-sm text-gray-500">Not available in this dashboard yet.</p>
             </div>
-            <h2 className="font-semibold">Notifications</h2>
+            <div className="rounded-lg border border-gray-200 p-3">
+              <p className="flex items-center gap-2 font-medium"><FaShieldAlt aria-hidden="true" /> Two-factor authentication</p>
+              <p className="mt-1 text-sm text-gray-500">Not available in this dashboard yet.</p>
+            </div>
           </div>
+        </section>
 
-          {["Email", "SMS", "Marketing"].map((item, i) => (
-            <label key={i} className="flex justify-between mb-3">
-              {item}
-              <input type="checkbox" className="accent-[#34C759]" defaultChecked />
-            </label>
-          ))}
-        </div>
+        <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm" aria-labelledby="settings-notifications-title">
+          <div className="mb-5 flex items-center gap-4">
+            <span className="rounded-lg bg-gray-100 p-3 text-gray-800"><FaBell aria-hidden="true" /></span>
+            <div>
+              <h2 id="settings-notifications-title" className="font-semibold">Notifications</h2>
+              <p className="text-sm text-gray-500">Current dashboard alerts</p>
+            </div>
+          </div>
+          <p className="text-sm leading-6 text-gray-600">
+            Email, SMS, and marketing preferences are not configurable here. Realtime dashboard alerts are available on the Notifications page.
+          </p>
+        </section>
       </div>
 
-      {/* Danger */}
-      <div className="mt-10 bg-red-50 border border-red-200 p-6 rounded-3xl">
-        <h2 className="text-red-600 font-semibold mb-2">Danger Zone</h2>
+      <section className="mt-8 rounded-xl border border-gray-300 bg-gray-50 p-6" aria-labelledby="settings-danger-title">
+        <h2 id="settings-danger-title" className="font-semibold text-gray-900">Account removal</h2>
+        <p className="mt-1 text-sm text-gray-600">Delete the provider account and its associated data.</p>
         <button
+          type="button"
           onClick={handleDeleteAccount}
-          className="bg-red-500 text-white px-6 py-3 rounded-xl"
+          className="mt-4 min-h-11 rounded-lg bg-gray-900 px-5 font-semibold text-white transition-colors hover:bg-gray-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
         >
-          Delete Account
+          Delete account
         </button>
-      </div>
+      </section>
     </div>
   );
-};
-
-export default SettingsCard;
+}
